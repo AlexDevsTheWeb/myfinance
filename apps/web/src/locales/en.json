@@ -285,6 +285,69 @@
     "yearly": "Yearly",
     "comparison": "Year over Year Comparison"
   },
+  "finance": {
+    "newTransaction": "New income / transaction",
+    "empty": "No data for this period",
+    "years": {
+      "all": "All Years"
+    },
+    "kpi": {
+      "averageSalary": "Average net salary",
+      "salaryTotal": "Salary total",
+      "yoyChange": "YoY change",
+      "bonus": "Bonus & extra",
+      "ofSalary": "of salary",
+      "totalIncome": "Total income",
+      "totalExpenses": "Total expenses",
+      "netSavings": "Net savings",
+      "savingsRate": "Savings rate",
+      "monthlyAverage": "Monthly avg",
+      "finalBalance": "Final balance",
+      "rateTarget": "Target above 20%",
+      "noIncome": "No income in period",
+      "noComparison": "No previous year",
+      "vsYear": "vs {{year}}: {{value}}"
+    },
+    "salary": {
+      "chartTitle": "Monthly salary vs previous year",
+      "ledgerTitle": "Salary ledger",
+      "base": "Base salary",
+      "bonus": "Bonus / extra",
+      "previous": "{{year}} (previous year)",
+      "total": "Total",
+      "average": "Monthly average",
+      "averageNote": "Average over months with salary",
+      "columns": {
+        "month": "Month",
+        "base": "Base (€)",
+        "bonus": "Bonus / extra (€)",
+        "total": "Net total (€)",
+        "deltaMom": "Δ MoM (%)",
+        "deltaPeriod": "Δ vs previous (%)",
+        "source": "Employer / source",
+        "note": "Note"
+      }
+    },
+    "insights": {
+      "compact": "Compact",
+      "expanded": "Expanded charts",
+      "cashflowTitle": "Cashflow & net savings",
+      "incomeDistribution": "Income by category",
+      "expenseDistribution": "Expenses by category",
+      "summaryTitle": "Financial summary",
+      "incomeMatrixTitle": "Income by category",
+      "expenseMatrixTitle": "Expenses by category",
+      "total": "Total",
+      "columns": {
+        "category": "Category",
+        "month": "Month",
+        "balance": "Running balance",
+        "monthlyAverage": "Monthly avg",
+        "total": "Annual total",
+        "share": "Share %"
+      }
+    }
+  },
   "car": {
     "title": "Car",
     "mileage": "Mileage",
