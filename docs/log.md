@@ -1092,3 +1092,12 @@ description: "Chronological append-only record of all wiki operations: ingests, 
 - Add/update/delete now roll back on failure and surface the error in the Vehicle log; update/delete run in a transaction that reads the latest array; Save is disabled while `isSaving`
 - The Firestore fake now returns the transaction callback value, matching the real API
 - Tests 351 → **353 / 18 files**; tsc clean, build green, lint 4E/2W, docs validator clean
+
+## [2026-12-01] report | Feature | Finance & Insights rebuild
+- Rebuilt `/finance` with a shared year scope (year pills plus All Years) and a new-transaction button
+- Salary tab: four KPI cards, base vs bonus/extra stacked bars with a dashed previous-year line, and a dense ledger with MoM deltas and footer totals
+- Insights tab: Compact/Expanded display mode, four KPI cards including the net savings rate (green above 20%, amber 10–20%, red below 10%), cashflow chart with net-savings line and donuts, summary table, and income/expense category matrices
+- Pure helpers in `components/finance/finance.utils.ts` with 22 unit tests; removed `SalaryPage`, `InsightsPage`, `AnalysisTables`, `FinancialTrendChart` and the two chart dialogs
+- Dropped from `/finance`: Monthly Comparison, Category Bar, Financial Trend, and Net Worth / Account Breakdown (still on the dashboard account dialog)
+- Tests 353 → **375 / 19 files**; tsc clean, build green, lint 4E/2W (baseline, none in touched files)
+- Report: [[wiki/features/finance-insights-rebuild/report-2026-12-01]]

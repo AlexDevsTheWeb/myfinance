@@ -53,7 +53,7 @@ apps/web/src/analytics/
 
 | Surface | Content |
 |---|---|
-| `/finance` → **Insights** tab (`InsightsPage`) | Category pie + bar, monthly comparison, net worth, account breakdown, `AnalysisTables`, `FinancialTrendChart`, `YearSelector` |
+| `/finance` → **Insights** tab (`InsightsTab`, rebuilt 2026-12-01) | Cashflow chart, income and expense donuts (`CategoryPieChart`), summary table and category matrices. Net worth, account breakdown, monthly comparison and category bar are no longer on this tab. See [[wiki/features/finance-insights-rebuild/finance-insights-rebuild]]. |
 | Dashboard | `BentoWidgetsRow` / `ChartsRow` use `usePortfolio` |
 | Investments page | `usePortfolio` for live valuations |
 | Investment tax pocket widget | `useTaxTracking` for realized gains and tax due |
@@ -90,6 +90,7 @@ large-screen breakpoint the charts move into `InsightsChartsDialog` — see
 ## Related
 
 - [[wiki/decisions/chart-migration-mui]]
+- [[wiki/features/finance-insights-rebuild/finance-insights-rebuild]] — the rebuilt `/finance` page that replaced the Insights tab layout
 - [[wiki/features/responsive-chart-layout/responsive-chart-layout]]
 - [[wiki/architecture/store-architecture]]
 - Sources: [design](../../../raw/archive/superpowers/2026-05-23-analytics-charts-design.md), [branch plans](../../../raw/archive/superpowers/)
