@@ -37,9 +37,15 @@ Firestore field was added.
   compared month by month. The selected year is drawn in the primary colour and
   the other years in muted palette colours. Months without salary are gaps. Under
   All Years the chart is the same, since it always shows every year.
+  Axis and tooltip values are formatted as euros with thousands separators (e.g.
+  `€ 2.100`).
 - **Ledger:** month, base, bonus/extra, net total, Δ MoM (or Δ vs previous period
-  under All Years), employer/source, and note. Months with an extra payment are
-  highlighted. The footer shows totals and monthly averages.
+  under All Years), Δ € and Δ % against the same month of the previous year,
+  employer/source, and note. The year-over-year columns appear for a selected year
+  and compare it with the year before (2026 against 2025, 2025 against 2024). A
+  month with no salary the year before shows the € gain with no %. Months with an
+  extra payment are highlighted. The footer shows totals, the annual gain or loss,
+  and monthly averages.
 
 ## Insights tab
 

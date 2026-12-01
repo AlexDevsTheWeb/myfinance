@@ -1110,3 +1110,10 @@ description: "Chronological append-only record of all wiki operations: ingests, 
 - Insights matrix cells no longer wrap, so figures stay on one line
 - Tests 375 → **376 / 19 files**; tsc clean, build green, lint 4E/2W (baseline, none in touched files)
 - Report updated: [[wiki/features/finance-insights-rebuild/report-2026-12-01]]
+
+## [2026-12-01] report | Feature | Finance & Insights refinement (round 3)
+- Salary chart axis and tooltip values now formatted as euros with thousands separators
+- Salary ledger gains Δ € and Δ % against the same month of the previous year (current year vs previous, e.g. 2025 vs 2024); the footer shows the annual gain or loss
+- `yearOverYear()` helper added with a unit test
+- Tests 376 → **377 / 19 files**; tsc clean, build green, lint 4E/2W (baseline, none in touched files)
+- Report updated: [[wiki/features/finance-insights-rebuild/report-2026-12-01]]
