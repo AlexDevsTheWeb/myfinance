@@ -319,6 +319,8 @@
         "bonus": "Bonus / extra (€)",
         "total": "Totale netto (€)",
         "deltaMom": "Δ MoM (%)",
+        "yoyAmount": "Δ € vs {{year}}",
+        "yoyPercent": "Δ % vs {{year}}",
         "deltaPeriod": "Δ vs precedente (%)",
         "source": "Datore di lavoro / fonte",
         "note": "Note"

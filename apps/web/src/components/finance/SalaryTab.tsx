@@ -32,6 +32,7 @@ import {
   salaryByPeriod,
   salaryMonthlyByYear,
   sumOf,
+  yearOverYear,
   type FinanceScope,
 } from './finance.utils';
 
@@ -117,9 +118,18 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ scope }) => {
   const otherColors = theme.chart.palette.filter((color) => color !== theme.chart.primary);
 
   const ledgerRows = rows
-    .map((row, index) => ({ row, delta: deltas[index] }))
+    .map((row, index) => ({
+      row,
+      delta: deltas[index],
+      yoy: previousRows[index] ? yearOverYear(row.total, previousRows[index].total) : null,
+    }))
     .filter(({ row }) => row.total > 0);
 
+  const yoyColumns = previousScope === null ? 0 : 2;
+  const signColor = (value: number | null) => {
+    if (value === null) return 'text.secondary';
+    return value >= 0 ? 'success.main' : 'error.main';
+  };
   const numberCell = { ...monoSx, textAlign: 'right' as const };
 
   return (
@@ -141,11 +151,12 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ scope }) => {
                   color: selected ? theme.chart.primary : otherColors[index % otherColors.length],
                   showMark: true,
                   connectNulls: false,
+                  valueFormatter: (value: number | null) => (value === null ? '' : formatMoney(value)),
                 };
               })}
               xAxis={[{ scaleType: 'point', data: MONTH_LABELS, disableLine: true, disableTicks: true }]}
               yAxis={[{ disableLine: true, disableTicks: true, valueFormatter: (value: number) => formatMoney(value) }]}
-              margin={{ top: 10, right: 16, bottom: 30, left: 56 }}
+              margin={{ top: 10, right: 16, bottom: 30, left: 64 }}
             >
               <ChartsWrapper>
                 <ChartsLegend />
@@ -178,12 +189,22 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ scope }) => {
                   <TableCell align="right" sx={{ fontWeight: 700 }}>
                     {scope === 'all' ? t('finance.salary.columns.deltaPeriod') : t('finance.salary.columns.deltaMom')}
                   </TableCell>
+                  {previousScope !== null && (
+                    <>
+                      <TableCell align="right" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                        {t('finance.salary.columns.yoyAmount', { year: previousScope })}
+                      </TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                        {t('finance.salary.columns.yoyPercent', { year: previousScope })}
+                      </TableCell>
+                    </>
+                  )}
                   <TableCell sx={{ fontWeight: 700 }}>{t('finance.salary.columns.source')}</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>{t('finance.salary.columns.note')}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {ledgerRows.map(({ row, delta }) => (
+                {ledgerRows.map(({ row, delta, yoy }) => (
                   <TableRow
                     key={row.key}
                     sx={{
@@ -197,9 +218,19 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ scope }) => {
                       {formatMoney(row.bonus, 2)}
                     </TableCell>
                     <TableCell sx={{ ...numberCell, fontWeight: 700 }}>{formatMoney(row.total, 2)}</TableCell>
-                    <TableCell sx={{ ...numberCell, color: delta === null ? 'text.secondary' : delta >= 0 ? 'success.main' : 'error.main' }}>
+                    <TableCell sx={{ ...numberCell, color: signColor(delta) }}>
                       {formatDelta(delta)}
                     </TableCell>
+                    {previousScope !== null && (
+                      <>
+                        <TableCell sx={{ ...numberCell, color: signColor(yoy?.amount ?? null), whiteSpace: 'nowrap' }}>
+                          {formatSignedMoney(yoy?.amount ?? null, 2)}
+                        </TableCell>
+                        <TableCell sx={{ ...numberCell, color: signColor(yoy?.percent ?? null), whiteSpace: 'nowrap' }}>
+                          {formatDelta(yoy?.percent ?? null)}
+                        </TableCell>
+                      </>
+                    )}
                     <TableCell sx={{ color: 'colors.subtle' }}>{row.sources.join(', ') || '—'}</TableCell>
                     <TableCell sx={{ color: 'colors.subtle' }}>{row.extras.join(', ') || '—'}</TableCell>
                   </TableRow>
@@ -211,14 +242,25 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ scope }) => {
                   <TableCell sx={{ ...numberCell, fontWeight: 700 }}>{formatMoney(sumOf(rows.map((row) => row.base)), 2)}</TableCell>
                   <TableCell sx={{ ...numberCell, fontWeight: 700 }}>{formatMoney(bonusTotal, 2)}</TableCell>
                   <TableCell sx={{ ...numberCell, fontWeight: 700, color: 'primary.main' }}>{formatMoney(yearTotal, 2)}</TableCell>
-                  <TableCell colSpan={3} />
+                  <TableCell />
+                  {previousScope !== null && (
+                    <>
+                      <TableCell sx={{ ...numberCell, fontWeight: 700, color: signColor(totalDelta), whiteSpace: 'nowrap' }}>
+                        {formatSignedMoney(totalDelta, 2)}
+                      </TableCell>
+                      <TableCell sx={{ ...numberCell, fontWeight: 700, color: signColor(totalChange), whiteSpace: 'nowrap' }}>
+                        {formatDelta(totalChange)}
+                      </TableCell>
+                    </>
+                  )}
+                  <TableCell colSpan={2} />
                 </TableRow>
                 <TableRow>
                   <TableCell sx={{ fontWeight: 700 }}>{t('finance.salary.average')}</TableCell>
                   <TableCell sx={numberCell}>{formatMoney(averageOfActive(rows.map((row) => row.base)), 2)}</TableCell>
                   <TableCell sx={numberCell}>{formatMoney(averageOfActive(rows.map((row) => row.bonus)), 2)}</TableCell>
                   <TableCell sx={{ ...numberCell, fontWeight: 700 }}>{formatMoney(average, 2)}</TableCell>
-                  <TableCell colSpan={3}>
+                  <TableCell colSpan={3 + yoyColumns}>
                     <Typography variant="caption" sx={{ color: 'colors.subtle' }}>
                       {t('finance.salary.averageNote')}
                     </Typography>

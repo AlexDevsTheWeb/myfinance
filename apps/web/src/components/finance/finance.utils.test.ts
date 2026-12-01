@@ -18,6 +18,7 @@ import {
   salaryByPeriod,
   salaryMonthlyByYear,
   savingsRate,
+  yearOverYear,
   sumOf,
 } from './finance.utils';
 
@@ -113,6 +114,13 @@ describe('averages and deltas', () => {
     expect(percentChange(120, 100)).toBeCloseTo(20);
     expect(percentChange(50, 0)).toBeNull();
     expect(percentChange(50, Number.NaN)).toBeNull();
+  });
+
+  it('gives the € and % gain or loss against the same period last year', () => {
+    expect(yearOverYear(2200, 2000)).toEqual({ amount: 200, percent: 10 });
+    expect(yearOverYear(1800, 2000).amount).toBe(-200);
+    expect(yearOverYear(1800, 2000).percent).toBeCloseTo(-10);
+    expect(yearOverYear(2000, 0)).toEqual({ amount: 2000, percent: null });
   });
 
   it('computes month-over-month deltas with no delta for the first period', () => {

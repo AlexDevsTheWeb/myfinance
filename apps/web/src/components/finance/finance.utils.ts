@@ -170,6 +170,14 @@ export function percentChange(current: number, previous: number): number | null 
   return ((current - previous) / previous) * 100;
 }
 
+/**
+ * Gain or loss against the same period of the previous year. `percent` is `null`
+ * when the previous year has no value, so a new month is shown as a € gain only.
+ */
+export function yearOverYear(current: number, previous: number): { amount: number; percent: number | null } {
+  return { amount: current - previous, percent: percentChange(current, previous) };
+}
+
 /** Month-over-month change per period; the first period has no predecessor. */
 export function periodDeltas(values: number[]): (number | null)[] {
   return values.map((value, i) => (i === 0 ? null : percentChange(value, values[i - 1])));
