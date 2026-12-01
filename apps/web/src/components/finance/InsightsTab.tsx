@@ -20,10 +20,13 @@ import { ChartsGrid } from '@mui/x-charts/ChartsGrid';
 import { ChartsLegend } from '@mui/x-charts/ChartsLegend';
 import { ChartsReferenceLine } from '@mui/x-charts/ChartsReferenceLine';
 import { ChartsDataProvider, ChartsSurface, ChartsTooltip, ChartsWrapper } from '@mui/x-charts';
+import dayjs from 'dayjs';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFinanceStore } from '../../store/useFinanceStore';
 import CategoryPieChart from '../../analytics/components/CategoryPieChart';
+import { budgetTone, elapsedMonthsInScope, periodBudget, type BudgetTone } from '../budget/budget.utils';
+import { formatCurrency } from '../../utils/format.utils';
 import { monoSx } from './finance.styles';
 import { FinanceEmpty, FinanceKpiCards, FinanceSection, type FinanceKpi } from './FinanceShared';
 import {
@@ -115,6 +118,43 @@ const InsightsTab: React.FC<InsightsTabProps> = ({ scope }) => {
 
   const numberCell = { ...monoSx, textAlign: 'right' as const };
 
+  const monthlyBudgetByCategory = useMemo(
+    () => new Map(categories.map((c) => [c.name, c.monthlyBudget ?? null])),
+    [categories],
+  );
+  const elapsedMonths = useMemo(
+    () => elapsedMonthsInScope(scope, scope === 'all' ? periods.map((p) => Number(p.key)) : [scope], dayjs()),
+    [scope, periods],
+  );
+
+  const budgetChipColor: Record<BudgetTone, 'success' | 'warning' | 'error' | 'default'> = {
+    good: 'success',
+    warn: 'warning',
+    bad: 'error',
+    none: 'default',
+  };
+
+  const renderBudgetCell = (name: string, spent: number) => {
+    const budget = periodBudget(monthlyBudgetByCategory.get(name), elapsedMonths);
+    if (budget === null) {
+      return <TableCell align="right" sx={numberCell}>—</TableCell>;
+    }
+    const tone = budgetTone(spent, budget);
+    const pct = Math.round((spent / budget) * 100);
+    return (
+      <TableCell align="right" sx={numberCell}>
+        {`${formatCurrency(spent, 0)} / ${formatCurrency(budget, 0)}`}
+        <Chip
+          size="small"
+          color={budgetChipColor[tone]}
+          label={`${pct}%`}
+          variant="outlined"
+          sx={{ ml: 1, fontFamily: (theme) => theme.colors.mono }}
+        />
+      </TableCell>
+    );
+  };
+
   const renderMatrix = (title: string, type: FlowType, matrix: CategoryMatrix) => (
     <FinanceSection title={title}>
       {matrix.rows.length === 0 ? (
@@ -139,6 +179,11 @@ const InsightsTab: React.FC<InsightsTabProps> = ({ scope }) => {
                 <TableCell align="right" sx={{ fontWeight: 700, color: 'primary.main' }}>
                   {t('finance.insights.columns.share')}
                 </TableCell>
+                {type === 'expense' && (
+                  <TableCell align="right" sx={{ fontWeight: 700, color: 'primary.main' }}>
+                    {t('finance.insights.columns.budgetSpent')}
+                  </TableCell>
+                )}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -153,6 +198,7 @@ const InsightsTab: React.FC<InsightsTabProps> = ({ scope }) => {
                   <TableCell sx={{ ...numberCell, color: 'primary.light' }}>{formatMoney(row.monthlyAverage)}</TableCell>
                   <TableCell sx={{ ...numberCell, color: 'primary.light' }}>{formatMoney(row.total)}</TableCell>
                   <TableCell sx={{ ...numberCell, color: 'primary.light' }}>{formatRate(row.share)}</TableCell>
+                  {type === 'expense' && renderBudgetCell(row.name, row.total)}
                 </TableRow>
               ))}
             </TableBody>
@@ -167,6 +213,7 @@ const InsightsTab: React.FC<InsightsTabProps> = ({ scope }) => {
                 <TableCell sx={{ ...numberCell, fontWeight: 700 }}>{formatMoney(matrix.monthlyAverage)}</TableCell>
                 <TableCell sx={{ ...numberCell, fontWeight: 700 }}>{formatMoney(matrix.total)}</TableCell>
                 <TableCell sx={{ ...numberCell, fontWeight: 700 }}>{matrix.total > 0 ? '100.0%' : '—'}</TableCell>
+                {type === 'expense' && <TableCell />}
               </TableRow>
             </TableFooter>
           </Table>

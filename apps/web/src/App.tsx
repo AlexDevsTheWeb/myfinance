@@ -15,7 +15,6 @@ import InvestmentsPage from './pages/InvestmentsPage';
 import LoginPage from './pages/LoginPage';
 import TransactionsPage from './pages/TransactionsPage';
 import UtilitiesPage from './pages/UtilitiesPage';
-import BudgetPage from './pages/BudgetPage';
 import { useInvestmentSync } from './hooks/useInvestmentSync';
 import { useBudgetSync } from './hooks/useBudgetSync';
 import { useAuthStore } from './store/useAuthStore';
@@ -100,11 +99,6 @@ function App() {
         <Route path="/investments" element={
           <ProtectedRoute>
             <InvestmentsPage />
-          </ProtectedRoute>
-        } />
-        <Route path="/budget" element={
-          <ProtectedRoute>
-            <BudgetPage />
           </ProtectedRoute>
         } />
       </Routes>
