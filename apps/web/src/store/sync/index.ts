@@ -21,6 +21,7 @@ export function getDefaultUserConfig(): UserDoc {
     tireChanges: [],
     enabledModules: Defaults.DEFAULT_ENABLED_MODULES,
     balanceStartDate: firstDayOfMonth,
+    overallMonthlyBudget: null,
     etfTransactions: [],
     portfolioSnapshots: [],
     brokerAccounts: Defaults.DEFAULT_BROKER_ACCOUNTS,

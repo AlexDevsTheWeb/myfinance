@@ -6,6 +6,8 @@
 export interface ICategory {
   name: string;
   subcategories: string[];
+  /** Monthly spending cap in EUR for an expense category. Absent or `null` means no budget. */
+  monthlyBudget?: number | null;
 }
 
 export interface IAccount {
@@ -150,6 +152,10 @@ export interface IFinanceState {
   tireChanges: ITireChangeRecord[];
   enabledModules: IAppModules;
   balanceStartDate: string;
+  /** Total monthly spending cap across all expense categories. `null` means no overall budget. */
+  overallMonthlyBudget: number | null;
+  setOverallMonthlyBudget: (amount: number | null) => void;
+  setCategoryBudget: (categoryName: string, amount: number | null) => void;
   deletedRecurringInstances: { recurringLinkId: string; date: string }[];
   isSaving: boolean;
   saveError: string | null;

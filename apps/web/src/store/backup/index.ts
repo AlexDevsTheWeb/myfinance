@@ -82,6 +82,12 @@ export function validateBackupData(data: BackupPayload): BackupValidationResult 
     }
   }
 
+  if (data.overallMonthlyBudget !== undefined && data.overallMonthlyBudget !== null) {
+    if (typeof data.overallMonthlyBudget !== 'number' || !Number.isFinite(data.overallMonthlyBudget)) {
+      errors.push({ type: 'field', message: 'overallMonthlyBudget must be a number or null' });
+    }
+  }
+
   if (data.budgetTargets) {
     data.budgetTargets.forEach((b, i) => {
       if (!b.id || typeof b.id !== 'string') {
@@ -146,6 +152,7 @@ export interface BackupPayload {
   incomeCategories?: IFinanceState['incomeCategories'];
   enabledModules?: IFinanceState['enabledModules'];
   balanceStartDate?: string;
+  overallMonthlyBudget?: number | null;
   carMileage?: IFinanceState['carMileage'];
   carInitialMileage?: number;
   tireSettings?: IFinanceState['tireSettings'];
@@ -197,6 +204,7 @@ export function createBackup(state: IFinanceState): BackupData {
       incomeCategories: state.incomeCategories,
       enabledModules: state.enabledModules,
       balanceStartDate: state.balanceStartDate,
+      overallMonthlyBudget: state.overallMonthlyBudget,
       carMileage: state.carMileage,
       carInitialMileage: state.carInitialMileage,
       tireSettings: state.tireSettings,
