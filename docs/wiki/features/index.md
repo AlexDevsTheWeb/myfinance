@@ -19,6 +19,7 @@ Feature pages describing all implemented, planned, and deprecated features.
 | [[wiki/features/car-management-redesign/car-management-redesign|car-management-redesign]] | ⚠️ Superseded — June 2026 bento plan replaced by the fleet analytics rebuild; tires and manual mileage preserved in the Vehicle log. |
 | [[wiki/features/car-fleet-analytics/car-fleet-analytics|car-fleet-analytics]] | ✅ Vehicle-scoped `/car` analytics: 4 KPI cards, dual-axis spend/€-km, YoY distance, dense expense ledger with CSV, and a car block in the drawer. |
 | [[wiki/features/finance-insights-rebuild/finance-insights-rebuild|finance-insights-rebuild]] | ✅ Rebuilt `/finance`: shared year pills, Salary tab with year-by-year chart, base/extra split and ledger, Insights tab with cashflow, net savings rate and category matrices. |
+| [[wiki/features/category-budgets/category-budgets|category-budgets]] | ✅ Optional monthly budgets per expense category and an overall cap in Settings; dashboard Budget Watchlist; Budget / Speso column in Insights. Replaces the `/budget` page UI. |
 | [[wiki/features/dynamic-portfolio-chart/dynamic-portfolio-chart|dynamic-portfolio-chart]] | Recompute portfolio chart from current market prices — live valuations for historical data. |
 | [[wiki/features/crud-etf-transactions/crud-etf-transactions|crud-etf-transactions]] | Edit and delete ETF transactions with safe cascade recalculation. |
 | [[wiki/features/dashboard-redesign/dashboard-redesign|dashboard-redesign]] | Dashboard split view, account detail dialog, additional charts, and overview stat cards. |
