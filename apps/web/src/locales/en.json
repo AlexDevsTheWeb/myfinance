@@ -286,7 +286,6 @@
     "comparison": "Year over Year Comparison"
   },
   "finance": {
-    "newTransaction": "New income / transaction",
     "empty": "No data for this period",
     "years": {
       "all": "All Years"
@@ -309,11 +308,8 @@
       "vsYear": "vs {{year}}: {{value}}"
     },
     "salary": {
-      "chartTitle": "Monthly salary vs previous year",
+      "chartTitle": "Monthly salary, year by year",
       "ledgerTitle": "Salary ledger",
-      "base": "Base salary",
-      "bonus": "Bonus / extra",
-      "previous": "{{year}} (previous year)",
       "total": "Total",
       "average": "Monthly average",
       "averageNote": "Average over months with salary",

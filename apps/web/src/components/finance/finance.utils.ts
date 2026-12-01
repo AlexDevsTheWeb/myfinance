@@ -12,8 +12,12 @@ import { formatCurrency, formatPercent } from '../../utils/format.utils';
  */
 
 export const SALARY_CATEGORY = 'Salario';
-/** Subcategory of the base monthly payslip. Every other `Salario` entry is bonus/extra. */
-export const BASE_SALARY_SUBCATEGORY = 'Busta paga';
+/**
+ * `Salario` subcategories that are bonus/extra. Every other entry, including an
+ * untagged one, is base pay.
+ */
+export const EXTRA_SALARY_SUBCATEGORIES = ['13-esima', '14-esima', 'Bonus'] as const;
+const EXTRA_SET = new Set<string>(EXTRA_SALARY_SUBCATEGORIES.map((name) => name.toLowerCase()));
 
 export type FinanceScope = number | 'all';
 export type FlowType = 'income' | 'expense';
@@ -63,7 +67,7 @@ export interface CategoryMatrix {
 
 type DatedTransaction = Pick<Transaction, 'date'>;
 
-const MONTH_LABELS = Array.from({ length: 12 }, (_, i) =>
+export const MONTH_LABELS = Array.from({ length: 12 }, (_, i) =>
   dayjs(`2000-${String(i + 1).padStart(2, '0')}-01`).format('MMM'),
 );
 
@@ -95,11 +99,31 @@ export function availableFinanceYears(transactions: DatedTransaction[], currentY
 }
 
 export function isBaseSalary(transaction: Pick<Transaction, 'subcategory'>): boolean {
-  return !transaction.subcategory || transaction.subcategory === BASE_SALARY_SUBCATEGORY;
+  return !EXTRA_SET.has((transaction.subcategory || '').trim().toLowerCase());
 }
 
 export function salaryTransactions(transactions: Transaction[], scope: FinanceScope): Transaction[] {
   return transactions.filter((t) => t.category === SALARY_CATEGORY && isInScope(t.date, scope));
+}
+
+export interface SalaryYearSeries {
+  year: number;
+  /** Twelve monthly totals; `null` where no salary was recorded, so the line has a gap. */
+  values: (number | null)[];
+}
+
+/** Monthly salary per calendar year, oldest year first, for the year-over-year chart. */
+export function salaryMonthlyByYear(transactions: Transaction[]): SalaryYearSeries[] {
+  const salary = salaryTransactions(transactions, 'all');
+  const years = [...new Set(salary.map((t) => Number(t.date.slice(0, 4))))].sort((a, b) => a - b);
+  return years.map((year) => ({
+    year,
+    values: Array.from({ length: 12 }, (_, index) => {
+      const key = `${year}-${String(index + 1).padStart(2, '0')}`;
+      const total = sumOf(salary.filter((t) => t.date.slice(0, 7) === key).map((t) => t.amount));
+      return total > 0 ? total : null;
+    }),
+  }));
 }
 
 function uniqueSorted(values: string[]): string[] {

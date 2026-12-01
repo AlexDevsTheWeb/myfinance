@@ -121,7 +121,7 @@ const InsightsTab: React.FC<InsightsTabProps> = ({ scope }) => {
         <FinanceEmpty />
       ) : (
         <TableContainer>
-          <Table size="small">
+          <Table size="small" sx={{ '& th, & td': { whiteSpace: 'nowrap' } }}>
             <TableHead>
               <TableRow sx={{ background: 'rgba(255,255,255,0.05)' }}>
                 <TableCell sx={{ fontWeight: 700 }}>{t('finance.insights.columns.category')}</TableCell>

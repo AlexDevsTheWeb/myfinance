@@ -286,7 +286,6 @@
     "comparison": "Confronto Annuale"
   },
   "finance": {
-    "newTransaction": "Nuova entrata / transazione",
     "empty": "Nessun dato per questo periodo",
     "years": {
       "all": "Tutti gli anni"
@@ -309,11 +308,8 @@
       "vsYear": "vs {{year}}: {{value}}"
     },
     "salary": {
-      "chartTitle": "Stipendio mensile vs anno precedente",
+      "chartTitle": "Stipendio mensile, anno per anno",
       "ledgerTitle": "Registro stipendi",
-      "base": "Stipendio base",
-      "bonus": "Bonus / extra",
-      "previous": "{{year}} (anno precedente)",
       "total": "Totale",
       "average": "Media mensile",
       "averageNote": "Media sui mesi con stipendio",

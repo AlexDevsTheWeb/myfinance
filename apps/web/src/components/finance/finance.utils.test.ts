@@ -16,6 +16,7 @@ import {
   periodKeyOf,
   rateTone,
   salaryByPeriod,
+  salaryMonthlyByYear,
   savingsRate,
   sumOf,
 } from './finance.utils';
@@ -57,11 +58,30 @@ describe('periods', () => {
 });
 
 describe('salary split', () => {
-  it('treats Busta paga and untagged salary as base, every other subcategory as bonus', () => {
+  it('treats only 13-esima, 14-esima and Bonus as extra; everything else is base', () => {
     expect(isBaseSalary({ subcategory: 'Busta paga' })).toBe(true);
+    expect(isBaseSalary({ subcategory: 'Mance' })).toBe(true);
+    expect(isBaseSalary({ subcategory: 'Commissioni' })).toBe(true);
     expect(isBaseSalary({ subcategory: '' })).toBe(true);
     expect(isBaseSalary({ subcategory: '13-esima' })).toBe(false);
+    expect(isBaseSalary({ subcategory: '14-esima' })).toBe(false);
     expect(isBaseSalary({ subcategory: 'Bonus' })).toBe(false);
+    expect(isBaseSalary({ subcategory: ' bonus ' })).toBe(false);
+  });
+
+  it('builds a monthly series per year, with gaps for months without salary', () => {
+    const series = salaryMonthlyByYear([
+      salary('2025-03-27', 1900),
+      salary('2026-01-27', 2000),
+      salary('2026-01-28', 100, 'Mance'),
+      salary('2026-12-14', 1500, '13-esima'),
+    ]);
+    expect(series.map((s) => s.year)).toEqual([2025, 2026]);
+    expect(series[0].values[2]).toBe(1900);
+    expect(series[0].values[0]).toBeNull();
+    expect(series[1].values[0]).toBe(2100);
+    expect(series[1].values[11]).toBe(1500);
+    expect(series[1].values[5]).toBeNull();
   });
 
   it('sums base and bonus per period and collects sources and extras', () => {

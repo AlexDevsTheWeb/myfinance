@@ -10,7 +10,6 @@ import {
   Typography,
   useTheme,
 } from '@mui/material';
-import { BarPlot } from '@mui/x-charts/BarChart';
 import { LinePlot } from '@mui/x-charts/LineChart';
 import { ChartsAxis } from '@mui/x-charts/ChartsAxis';
 import { ChartsGrid } from '@mui/x-charts/ChartsGrid';
@@ -22,6 +21,7 @@ import { useFinanceStore } from '../../store/useFinanceStore';
 import { monoSx } from './finance.styles';
 import { FinanceEmpty, FinanceKpiCards, FinanceSection, type FinanceKpi } from './FinanceShared';
 import {
+  MONTH_LABELS,
   averageOfActive,
   buildPeriods,
   formatDelta,
@@ -30,6 +30,7 @@ import {
   percentChange,
   periodDeltas,
   salaryByPeriod,
+  salaryMonthlyByYear,
   sumOf,
   type FinanceScope,
 } from './finance.utils';
@@ -112,9 +113,8 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ scope }) => {
     },
   ];
 
-  const labels = rows.map((row) => row.label);
-  const hasData = yearTotal > 0 || sumOf(previousTotals) > 0;
-  const showPrevious = previousScope !== null;
+  const yearSeries = useMemo(() => salaryMonthlyByYear(transactions), [transactions]);
+  const otherColors = theme.chart.palette.filter((color) => color !== theme.chart.primary);
 
   const ledgerRows = rows
     .map((row, index) => ({ row, delta: deltas[index] }))
@@ -127,47 +127,23 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ scope }) => {
       <FinanceKpiCards items={kpis} />
 
       <FinanceSection title={t('finance.salary.chartTitle')}>
-        {hasData ? (
-          <Box
-            sx={{
-              height: 360,
-              '& svg': { overflow: 'visible !important' },
-              '& .MuiLineElement-root[data-series="previous"]': { strokeDasharray: '5 4' },
-            }}
-          >
+        {yearSeries.length > 0 ? (
+          <Box sx={{ height: 360, '& svg': { overflow: 'visible !important' } }}>
             <ChartsDataProvider
               height={360}
-              series={[
-                {
-                  id: 'base',
-                  type: 'bar' as const,
-                  data: rows.map((row) => row.base),
-                  label: t('finance.salary.base'),
-                  color: theme.chart.income,
-                  stack: 'salary',
-                },
-                {
-                  id: 'bonus',
-                  type: 'bar' as const,
-                  data: rows.map((row) => row.bonus),
-                  label: t('finance.salary.bonus'),
-                  color: theme.chart.primary,
-                  stack: 'salary',
-                },
-                ...(showPrevious
-                  ? [
-                      {
-                        id: 'previous',
-                        type: 'line' as const,
-                        data: previousTotals,
-                        label: t('finance.salary.previous', { year: previousScope }),
-                        color: theme.colors.subtle,
-                        showMark: false,
-                      },
-                    ]
-                  : []),
-              ]}
-              xAxis={[{ scaleType: 'band', data: labels, disableLine: true, disableTicks: true }]}
+              series={yearSeries.map((item, index) => {
+                const selected = item.year === scope;
+                return {
+                  id: String(item.year),
+                  type: 'line' as const,
+                  data: item.values,
+                  label: String(item.year),
+                  color: selected ? theme.chart.primary : otherColors[index % otherColors.length],
+                  showMark: true,
+                  connectNulls: false,
+                };
+              })}
+              xAxis={[{ scaleType: 'point', data: MONTH_LABELS, disableLine: true, disableTicks: true }]}
               yAxis={[{ disableLine: true, disableTicks: true, valueFormatter: (value: number) => formatMoney(value) }]}
               margin={{ top: 10, right: 16, bottom: 30, left: 56 }}
             >
@@ -175,7 +151,6 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ scope }) => {
                 <ChartsLegend />
                 <ChartsSurface>
                   <ChartsGrid vertical={false} horizontal />
-                  <BarPlot />
                   <LinePlot />
                   <ChartsAxis />
                 </ChartsSurface>
