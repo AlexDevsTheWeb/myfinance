@@ -2,6 +2,7 @@ import { Box, CircularProgress } from '@mui/material';
 import React from 'react';
 import AccountDetailDialog from '../components/dashboard/AccountDetailDialog';
 import BentoWidgetsRow from '../components/dashboard/BentoWidgetsRow';
+import BudgetWatchlistCard from '../components/dashboard/BudgetWatchlistCard';
 import CalendarMasterDetailSection from '../components/dashboard/CalendarMasterDetailSection';
 import ChartsRow from '../components/dashboard/ChartsRow';
 import KpiMetricsRow from '../components/dashboard/KpiMetricsRow';
@@ -25,6 +26,7 @@ const DashboardPage: React.FC = () => {
         <KpiMetricsRow onOpenAccountDetail={() => setAccountDialogOpen(true)} />
         <CalendarMasterDetailSection />
         <BentoWidgetsRow />
+        <BudgetWatchlistCard />
         <ChartsRow />
       </Box>
       <AccountDetailDialog open={accountDialogOpen} onClose={() => setAccountDialogOpen(false)} />

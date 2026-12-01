@@ -274,6 +274,15 @@
       "last6Months": "Ultimi 6 mesi",
       "last12Months": "Ultimi 12 mesi",
       "pacTimeline": "Timeline PAC"
+    },
+    "budgetWatchlist": {
+      "title": "Controllo Budget",
+      "emptyText": "Nessun budget per categoria impostato.",
+      "emptyCta": "Imposta budget nelle Impostazioni",
+      "pacingAhead": "Sopra ritmo",
+      "pacingOnTrack": "In linea",
+      "pacingLabel": "Giorno {{day}}/{{days}} — {{pct}}% speso",
+      "overall": "Complessivo"
     }
   },
   "salary": {
@@ -342,7 +351,8 @@
         "balance": "Saldo progressivo",
         "monthlyAverage": "Media mensile",
         "total": "Totale annuo",
-        "share": "Incidenza %"
+        "share": "Incidenza %",
+        "budgetSpent": "Budget / Speso"
       }
     }
   },
@@ -882,6 +892,18 @@
     },
     "topbar": {
       "currency": "VALUTA"
+    },
+    "category": {
+      "monthlyBudget": "Budget mensile (€)",
+      "resetBudget": "Azzera budget",
+      "budgetHelp": "Lascia vuoto o 0 per nessun budget",
+      "perMonth": "mese",
+      "budgetAction": "Budget"
+    },
+    "overallBudget": {
+      "title": "Budget mensile complessivo",
+      "help": "Limite totale su tutte le categorie di spesa",
+      "perCategoryHint": "Imposta un limite mensile per categoria con il pulsante Budget su ogni categoria di spesa qui sotto."
     }
   }
 }

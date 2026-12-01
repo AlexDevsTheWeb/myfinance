@@ -12,6 +12,11 @@ related: ["features/investment-tracking", "features/financial-projections", "fea
 
 # Feature: Budget & Savings Rate Engine
 
+> **Update 2026-12-01:** the `/budget` page, its nav item, and the Settings module
+> toggle were removed. Budget tracking now lives in Settings, the dashboard, and the
+> Insights expense matrix: see [[wiki/features/category-budgets/category-budgets]].
+> The `budgetTargets` data and the Transactions page budget bar are unchanged.
+
 Status: implemented
 Priority: high
 

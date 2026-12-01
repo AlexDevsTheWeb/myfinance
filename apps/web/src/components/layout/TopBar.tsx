@@ -50,7 +50,6 @@ const TopBar: React.FC = () => {
       '/transactions': t('transactions.ledger.title'),
       '/finance': t('nav.finance'),
       '/investments': t('nav.investments'),
-      '/budget': t('budget.title'),
       '/car': t('car.title'),
       '/utilities': t('utilities.title'),
       '/config': t('settings.title'),

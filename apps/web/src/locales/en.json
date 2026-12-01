@@ -274,6 +274,15 @@
       "last6Months": "Last 6 months",
       "last12Months": "Last 12 months",
       "pacTimeline": "PAC Timeline"
+    },
+    "budgetWatchlist": {
+      "title": "Budget Watchlist",
+      "emptyText": "No category budgets set yet.",
+      "emptyCta": "Set budgets in Settings",
+      "pacingAhead": "Ahead of pace",
+      "pacingOnTrack": "On track",
+      "pacingLabel": "Day {{day}}/{{days}} — {{pct}}% spent",
+      "overall": "Overall"
     }
   },
   "salary": {
@@ -342,7 +351,8 @@
         "balance": "Running balance",
         "monthlyAverage": "Monthly avg",
         "total": "Annual total",
-        "share": "Share %"
+        "share": "Share %",
+        "budgetSpent": "Budget / Spent"
       }
     }
   },
@@ -882,6 +892,18 @@
     },
     "topbar": {
       "currency": "CURRENCY"
+    },
+    "category": {
+      "monthlyBudget": "Monthly budget (€)",
+      "resetBudget": "Reset budget",
+      "budgetHelp": "Leave empty or 0 for no budget",
+      "perMonth": "month",
+      "budgetAction": "Budget"
+    },
+    "overallBudget": {
+      "title": "Overall monthly budget",
+      "help": "Total cap across all expense categories",
+      "perCategoryHint": "Set a monthly limit per category with the Budget button on each expense category below."
     }
   }
 }

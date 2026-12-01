@@ -46,6 +46,14 @@ const readNumber = (value: unknown, fallback = 0): number => {
   return fallback;
 };
 
+/** Number-or-null for optional amounts: blank, missing or non-numeric values become `null`. */
+const readNullableNumber = (value: unknown): number | null => {
+  if (value === null || value === undefined) return null;
+  if (typeof value === 'string' && value.trim() === '') return null;
+  const parsed = readNumber(value, Number.NaN);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
 /** Keeps only string entries — mirrors the legacy `filter(sc => typeof sc === 'string')`. */
 const readStringArray = (value: unknown): string[] =>
   asArray(value).filter((el): el is string => typeof el === 'string');
@@ -253,6 +261,7 @@ export interface UserDoc {
   tireChanges: ITireChangeRecord[];
   enabledModules: IAppModules;
   balanceStartDate: string;
+  overallMonthlyBudget: number | null;
   deletedRecurringInstances?: { recurringLinkId: string; date: string }[];
   etfTransactions: IETFTransaction[];
   portfolioSnapshots: IPortfolioSnapshot[];
@@ -294,6 +303,7 @@ export const userDocConverter: FirestoreDataConverter<UserDoc> = {
       tireChanges: userDoc.tireChanges || [],
       enabledModules: userDoc.enabledModules,
       balanceStartDate: userDoc.balanceStartDate || '2026-01-01',
+      overallMonthlyBudget: userDoc.overallMonthlyBudget ?? null,
       deletedRecurringInstances: userDoc.deletedRecurringInstances || [],
       etfTransactions: userDoc.etfTransactions || [],
       portfolioSnapshots: userDoc.portfolioSnapshots || [],
@@ -312,10 +322,14 @@ export const userDocConverter: FirestoreDataConverter<UserDoc> = {
 
     const initialBalance: number = readNumber(data.initialBalance);
 
-    const categories: ICategory[] = asRecordArray(data.categories).map(c => ({
-      name: readString(c.name),
-      subcategories: readStringArray(c.subcategories),
-    }));
+    const categories: ICategory[] = asRecordArray(data.categories).map(c => {
+      const monthlyBudget = readNullableNumber(c.monthlyBudget);
+      return {
+        name: readString(c.name),
+        subcategories: readStringArray(c.subcategories),
+        ...(monthlyBudget !== null ? { monthlyBudget } : {}),
+      };
+    });
 
     const incomeCategories: ICategory[] = asRecordArray(data.incomeCategories).map(c => ({
       name: readString(c.name),
@@ -390,6 +404,7 @@ export const userDocConverter: FirestoreDataConverter<UserDoc> = {
     };
 
     const balanceStartDate: string = readString(data.balanceStartDate, '2026-01-01');
+    const overallMonthlyBudget = readNullableNumber(data.overallMonthlyBudget);
 
     const deletedRecurringInstances = asRecordArray(data.deletedRecurringInstances).map(d => ({
       recurringLinkId: readString(d.recurringLinkId),
@@ -493,6 +508,7 @@ export const userDocConverter: FirestoreDataConverter<UserDoc> = {
       tireChanges,
       enabledModules,
       balanceStartDate,
+      overallMonthlyBudget,
       deletedRecurringInstances,
       etfTransactions,
       portfolioSnapshots,

@@ -1,11 +1,11 @@
 import { DndContext, type DragEndEvent, useDraggable, useDroppable } from '@dnd-kit/core';
-import { AccountBalance, AccountBalanceWallet, Add as AddIcon, Backup as BackupIcon, Bolt, Check as CheckIcon, CreditCard, Delete as DeleteIcon, DirectionsCar, DragIndicator as DragIndicatorIcon, Edit as EditIcon, Download, PieChart, Public as PublicIcon, Repeat, RestartAlt, ShowChart, TrendingDown, TrendingUp, Upload, ViewQuilt } from '@mui/icons-material';
-import { Alert, Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Menu, MenuItem, Paper, Select, Switch, TextField, Typography } from '@mui/material';
+import { AccountBalance, AccountBalanceWallet, Add as AddIcon, Backup as BackupIcon, Bolt, Check as CheckIcon, CreditCard, Delete as DeleteIcon, DirectionsCar, DragIndicator as DragIndicatorIcon, Edit as EditIcon, Download, Public as PublicIcon, Repeat, RestartAlt, Savings as SavingsIcon, ShowChart, TrendingDown, TrendingUp, Upload, ViewQuilt } from '@mui/icons-material';
+import { Alert, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Menu, MenuItem, Paper, Select, Switch, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { DatePicker } from '@mui/x-date-pickers';
 import dayjs from 'dayjs';
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import TransactionForm from '../components/forms/TransactionForm';
 import type { TransactionFormData } from '../components/forms/TransactionForm';
 import BrokerSettingsModal from '../components/investment/BrokerSettingsModal';
@@ -14,6 +14,9 @@ import { formTextFieldSx } from '../components/shared/form.styles';
 import EntityDrawer from '../components/settings/EntityDrawer';
 import SettingsNav, { type SettingsSection } from '../components/settings/SettingsNav';
 import { categoryColor } from '../components/settings/categoryColor';
+import CategoryBudgetDialog from '../components/budget/CategoryBudgetDialog';
+import OverallBudgetCard from '../components/budget/OverallBudgetCard';
+import { isActiveBudget } from '../components/budget/budget.utils';
 import { monoValueSx, settingsCardSx } from '../components/settings/settings.styles';
 import { AlertSnackbar } from '../components/shared/AlertSnackbar';
 import { DeleteAccountRequiresPasswordError, deleteUserAccount } from '../lib/deleteAccount';
@@ -110,7 +113,8 @@ type DialogConfig =
   | { type: 'account'; mode: 'add' | 'edit'; accountId?: string };
 
 // Droppable Category Card
-const DroppableCategory: React.FC<{ cat: ICategory; type: 'income' | 'expense'; children: React.ReactNode; onAddSub: () => void; onRename: () => void; onDelete: () => void }> = ({ cat, type, children, onAddSub, onRename, onDelete }) => {
+const DroppableCategory: React.FC<{ cat: ICategory; type: 'income' | 'expense'; children: React.ReactNode; onAddSub: () => void; onRename: () => void; onDelete: () => void; onBudget?: () => void }> = ({ cat, type, children, onAddSub, onRename, onDelete, onBudget }) => {
+  const { t } = useTranslation();
   const { setNodeRef, isOver } = useDroppable({
     id: `${type}-${cat.name}`,
     data: { catName: cat.name, type }
@@ -134,7 +138,26 @@ const DroppableCategory: React.FC<{ cat: ICategory; type: 'income' | 'expense'; 
           <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: categoryColor(cat.name), flexShrink: 0 }} />
           <Typography variant="subtitle1" noWrap sx={{ fontWeight: 700 }}>{cat.name}</Typography>
         </Box>
-        <Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+          {onBudget && isActiveBudget(cat.monthlyBudget) && (
+            <Chip
+              size="small"
+              label={`${formatCurrency(cat.monthlyBudget, 0)} / ${t('settings.category.perMonth')}`}
+              sx={{ mr: 0.5, fontFamily: (theme) => theme.colors.mono, fontSize: '0.7rem' }}
+            />
+          )}
+          {onBudget && (
+            <Button
+              size="small"
+              onClick={onBudget}
+              startIcon={<SavingsIcon sx={{ fontSize: 16 }} />}
+              aria-label={t('settings.category.monthlyBudget')}
+              title={t('settings.category.monthlyBudget')}
+              sx={{ textTransform: 'none', fontSize: '0.7rem', fontWeight: 700, color: 'colors.subtle', minWidth: 0, px: 0.75 }}
+            >
+              {t('settings.category.budgetAction')}
+            </Button>
+          )}
           <IconButton size="small" onClick={onRename}>
             <EditIcon fontSize="small" />
           </IconButton>
@@ -162,6 +185,23 @@ const DroppableCategory: React.FC<{ cat: ICategory; type: 'income' | 'expense'; 
   );
 };
 
+// Deep links from elsewhere in the app (for example the dashboard Budget
+// Watchlist) target a section by name so the user lands on the right panel.
+const SECTION_TAB_INDEX: Record<string, number> = {
+  general: 0,
+  accounts: 1,
+  expenses: 2,
+  incomes: 3,
+  recurring: 4,
+  projections: 5,
+  backup: 6,
+};
+
+const tabIndexFromSection = (section: string | null): number => {
+  if (!section) return 0;
+  return SECTION_TAB_INDEX[section] ?? 0;
+};
+
 const SettingsPage: React.FC = () => {
   const {
     categories,
@@ -174,6 +214,7 @@ const SettingsPage: React.FC = () => {
     deleteSubcategory,
     deleteSubcategoryAndRemap,
     moveSubcategory,
+    setCategoryBudget,
     accounts,
     cards,
     transactions,
@@ -204,7 +245,8 @@ const SettingsPage: React.FC = () => {
   const { t } = useTranslation();
   const { inflationRate: savedInflationRate, taxRate: savedTaxRate, loaded: settingsLoaded, loadSettings, saveSettings, resetToDefaults } = useProjectionSettingsStore();
 
-  const [tabValue, setTabValue] = React.useState(0);
+  const [searchParams] = useSearchParams();
+  const [tabValue, setTabValue] = React.useState(() => tabIndexFromSection(searchParams.get('section')));
   const [projectionForm, setProjectionForm] = React.useState({ inflationRate: '', taxRate: '' });
 
   // Regional settings and module toggles are edited as a draft: nothing is
@@ -355,6 +397,7 @@ const SettingsPage: React.FC = () => {
   const [brokerDialogOpen, setBrokerDialogOpen] = useState(false);
   const brokerAccounts = useInvestmentStore(s => s.brokerAccounts);
 
+  const [budgetTarget, setBudgetTarget] = useState<{ name: string; budget: number | null } | null>(null);
   const [previewDialogOpen, setPreviewDialogOpen] = useState(false);
   const [previewData, setPreviewData] = useState<{
     transactionCount: number;
@@ -660,12 +703,14 @@ const SettingsPage: React.FC = () => {
           Add Category
         </Button>
       </Box>
+      {type === 'expense' && <OverallBudgetCard />}
       <Grid container spacing={2}>
         {cats.map((cat) => (
           <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={cat.name}>
             <DroppableCategory
               cat={cat}
               type={type}
+              onBudget={type === 'expense' ? () => setBudgetTarget({ name: cat.name, budget: cat.monthlyBudget ?? null }) : undefined}
               onAddSub={() => handleOpenDialog({ type: 'subcategory', mode: 'add', financeType: type, categoryName: cat.name })}
               onRename={() => handleOpenDialog({ type: 'category', mode: 'rename', financeType: type, oldValue: cat.name })}
               onDelete={() => {
@@ -719,7 +764,6 @@ const SettingsPage: React.FC = () => {
     { key: 'carManagement', icon: <DirectionsCar fontSize="small" />, label: t('config.carManagement'), description: t('settings.modules.car') },
     { key: 'utilityTracker', icon: <Bolt fontSize="small" />, label: t('config.utilityTracker'), description: t('settings.modules.utilities') },
     { key: 'investmentTracking', icon: <TrendingUp fontSize="small" />, label: t('config.investmentTracking'), description: t('settings.modules.investments') },
-    { key: 'budgetTracking', icon: <PieChart fontSize="small" />, label: t('config.budgetTracking'), description: t('settings.modules.budget') },
   ];
 
   // For remap selection
@@ -1450,6 +1494,17 @@ const SettingsPage: React.FC = () => {
         />
 
         {/* Backup Preview Dialog */}
+        <CategoryBudgetDialog
+          open={budgetTarget !== null}
+          title={budgetTarget ? `${t('settings.category.monthlyBudget')}: ${budgetTarget.name}` : ''}
+          currentBudget={budgetTarget?.budget}
+          onClose={() => setBudgetTarget(null)}
+          onSave={(amount) => {
+            if (budgetTarget) setCategoryBudget(budgetTarget.name, amount);
+            setBudgetTarget(null);
+          }}
+        />
+
         <Dialog open={previewDialogOpen} onClose={() => setPreviewDialogOpen(false)} fullWidth maxWidth="sm" slotProps={{ paper: { sx: { background: '#1e293b', borderRadius: 3 } } }}>
           <DialogTitle sx={{ fontWeight: 800 }}>Anteprima Backup</DialogTitle>
           <DialogContent>

@@ -12,6 +12,10 @@ related: ["features/budget-savings-engine", "features/investment-tracking", "fea
 
 # Architecture: Budget & Savings Rate Engine
 
+> **Update 2026-12-01:** the `BudgetPage`, its charts, and `lib/budgetEngine.ts`
+> were removed. The `budgetTargets` store and Firestore field remain. Category
+> budgets are described in [[wiki/features/category-budgets/category-budgets]].
+
 ## Overview
 
 The Budget & Savings Rate module adds a new domain to the existing MyFinance ecosystem. It follows the same architectural patterns as the investment tracking module — a standalone Zustand store (`useBudgetStore`), Firestore array fields on the user document, and Recharts for visualization.

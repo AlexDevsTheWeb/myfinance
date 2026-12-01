@@ -90,6 +90,7 @@ interface FinanceState {
   tireChanges: TireChangeRecord[];
   enabledModules: AppModules;
   balanceStartDate: string;
+  overallMonthlyBudget: number | null;
   deletedRecurringInstances: { recurringLinkId: string; date: string }[];
   isSaving: boolean;
   isCheckingRecurring: boolean;
@@ -114,6 +115,8 @@ interface FinanceState {
   setEnabledModules: (modules: AppModules) => void;
   toggleModule: (module: keyof AppModules) => void;
   setBalanceStartDate: (date: string) => void;
+  setOverallMonthlyBudget: (amount: number | null) => void;
+  setCategoryBudget: (categoryName: string, amount: number | null) => void;
   // Category actions
   addCategory: (type: 'income' | 'expense', name: string) => void;
   renameCategory: (type: 'income' | 'expense', oldName: string, newName: string) => void;
@@ -172,6 +175,7 @@ export const useFinanceStore = create<FinanceState>()(
       tireChanges: [],
       enabledModules: Defaults.DEFAULT_ENABLED_MODULES,
       balanceStartDate: Defaults.DEFAULT_BALANCE_START_DATE,
+      overallMonthlyBudget: null,
       deletedRecurringInstances: [],
       isSaving: false,
       isCheckingRecurring: false,
@@ -502,6 +506,43 @@ setBalanceStartDate: async (date) => {
           const errorMessage = err instanceof Error ? err.message : 'Failed to set balance start date';
           set({ saveError: errorMessage, isSaving: false });
           console.error('setBalanceStartDate error:', err);
+        }
+      },
+
+      setOverallMonthlyBudget: async (amount) => {
+        const userId = useAuthStore.getState().user?.uid;
+        if (!userId) return;
+
+        const normalized = amount !== null && amount > 0 ? amount : null;
+        set({ saveError: null, isSaving: true });
+        try {
+          const docRef = doc(db, 'users', userId);
+          await updateDoc(docRef, { overallMonthlyBudget: normalized });
+          set({ overallMonthlyBudget: normalized, isSaving: false });
+        } catch (err) {
+          const errorMessage = err instanceof Error ? err.message : 'Failed to set overall budget';
+          set({ saveError: errorMessage, isSaving: false });
+          console.error('setOverallMonthlyBudget error:', err);
+        }
+      },
+
+      setCategoryBudget: async (categoryName, amount) => {
+        const userId = useAuthStore.getState().user?.uid;
+        if (!userId) return;
+
+        const normalized = amount !== null && amount > 0 ? amount : null;
+        const updated = useFinanceStore.getState().categories.map((c) =>
+          c.name === categoryName ? { ...c, monthlyBudget: normalized } : c,
+        );
+        set({ saveError: null, isSaving: true });
+        try {
+          const docRef = doc(db, 'users', userId);
+          await updateDoc(docRef, { categories: updated });
+          set({ categories: updated, isSaving: false });
+        } catch (err) {
+          const errorMessage = err instanceof Error ? err.message : 'Failed to set category budget';
+          set({ saveError: errorMessage, isSaving: false });
+          console.error('setCategoryBudget error:', err);
         }
       },
 
@@ -1548,6 +1589,7 @@ setBalanceStartDate: async (date) => {
             incomeCategories: payload.incomeCategories ?? Defaults.DEFAULT_INCOME_CATEGORIES,
             enabledModules: payload.enabledModules ?? Defaults.DEFAULT_ENABLED_MODULES,
             balanceStartDate: payload.balanceStartDate ?? Defaults.DEFAULT_BALANCE_START_DATE,
+            overallMonthlyBudget: payload.overallMonthlyBudget ?? null,
             carMileage: payload.carMileage ?? [],
             carInitialMileage: payload.carInitialMileage ?? 0,
             tireSettings: payload.tireSettings ?? Defaults.DEFAULT_TIRE_SETTINGS,
@@ -1583,6 +1625,7 @@ setBalanceStartDate: async (date) => {
             incomeCategories: payload.incomeCategories ?? Defaults.DEFAULT_INCOME_CATEGORIES,
             enabledModules: payload.enabledModules ?? Defaults.DEFAULT_ENABLED_MODULES,
             balanceStartDate: payload.balanceStartDate ?? Defaults.DEFAULT_BALANCE_START_DATE,
+            overallMonthlyBudget: payload.overallMonthlyBudget ?? null,
             carMileage: payload.carMileage ?? [],
             carInitialMileage: payload.carInitialMileage ?? 0,
             tireSettings: payload.tireSettings ?? Defaults.DEFAULT_TIRE_SETTINGS,

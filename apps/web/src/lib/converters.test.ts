@@ -130,6 +130,28 @@ describe('recurringTransactionConverter.fromFirestore', () => {
   });
 });
 
+describe('category and overall budget sanitization', () => {
+  it('reads category budgets as number-or-null, accepting numeric strings', () => {
+    const out = readUser({
+      categories: [
+        { name: 'Casa', subcategories: [], monthlyBudget: 400 },
+        { name: 'Cibo', subcategories: [], monthlyBudget: '350' },
+        { name: 'Auto', subcategories: [], monthlyBudget: '' },
+        { name: 'Svago', subcategories: [] },
+      ],
+      overallMonthlyBudget: 1200,
+    });
+    expect(out.categories.map((c) => c.monthlyBudget ?? null)).toEqual([400, 350, null, null]);
+    expect(out.categories[3]).toEqual({ name: 'Svago', subcategories: [] });
+    expect(out.overallMonthlyBudget).toBe(1200);
+  });
+
+  it('defaults the overall budget to null when missing or not numeric', () => {
+    expect(readUser({}).overallMonthlyBudget).toBeNull();
+    expect(readUser({ overallMonthlyBudget: 'abc' }).overallMonthlyBudget).toBeNull();
+  });
+});
+
 describe('userDocConverter.fromFirestore — scalar defaults', () => {
   it('applies every documented default for an empty document', () => {
     const out = readUser({});
@@ -470,6 +492,7 @@ describe('userDocConverter.toFirestore', () => {
         budgetTracking: false,
       },
       balanceStartDate: '2026-01-01',
+      overallMonthlyBudget: null,
       deletedRecurringInstances: [],
       etfTransactions: [],
       portfolioSnapshots: [],

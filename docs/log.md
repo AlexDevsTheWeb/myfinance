@@ -1117,3 +1117,19 @@ description: "Chronological append-only record of all wiki operations: ingests, 
 - `yearOverYear()` helper added with a unit test
 - Tests 376 → **377 / 19 files**; tsc clean, build green, lint 4E/2W (baseline, none in touched files)
 - Report updated: [[wiki/features/finance-insights-rebuild/report-2026-12-01]]
+
+## [2026-12-01] report | Feature | Category budgets (Option B)
+- Optional monthly budget per expense category in Settings, with a reset; overall monthly cap card
+- Dashboard Budget Watchlist: per-category rows plus an overall row, green/amber/red progress bars, pacing badges, empty state linking to Settings
+- Insights expense matrix gains a **Budget / Speso** column (monthly budget × calendar months elapsed)
+- Removed the `/budget` route, nav item, TopBar title, Settings module toggle, the page, its charts and `lib/budgetEngine.ts`; `budgetTargets` data and store kept for the Transactions page bar
+- Schema is additive: `ICategory.monthlyBudget` (kept only when set) and `overallMonthlyBudget` on the user doc, backup and sync
+- Tests **376 / 19 files** (12 new budget utils + 2 converter); tsc clean, build green, lint 3E/2W (down from 4E/2W, none in new code)
+- Report: [[wiki/features/category-budgets/report-2026-12-01]]
+
+## [2026-12-01] fix | Feature | Category budgets — Settings link and budget affordance
+- Dashboard empty-state CTA pointed at `/settings` (no such route, blank screen); now `/config?section=expenses`
+- Settings reads `section` from the query string and opens the matching panel
+- Per-category budget control changed from an unlabeled piggy-bank icon to a labeled **Budget** button; the overall card hints at it
+- Build green, tests 376/376, lint unchanged at 3E/2W
+- Report updated: [[wiki/features/category-budgets/report-2026-12-01]]

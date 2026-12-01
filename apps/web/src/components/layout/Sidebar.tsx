@@ -1,5 +1,4 @@
 import {
-  AccountBalance as BudgetIcon,
   BarChart as BarChartIcon,
   Bolt as ElecIcon,
   ChevronLeft,
@@ -136,7 +135,6 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavClick }) => {
 
         {enabledModules?.investmentTracking && navItem('/investments', <TrendingUp />, 'Investments')}
 
-        {enabledModules?.budgetTracking && navItem('/budget', <BudgetIcon />, t('nav.budget'))}
         {enabledModules?.carManagement && navItem('/car', <CarIcon />, t('car.title'))}
         {enabledModules?.utilityTracker && navItem('/utilities', <ElecIcon />, t('utilities.title'))}
         {navItem('/config', <SettingsIcon />, t('navigation.config'))}
