@@ -1,4 +1,37 @@
 
+## [1.0.0](https://github.com/AlexDevsTheWeb/myfinance/compare/v1.0.0-beta.1...v1.0.0) (2026-12-01)
+
+
+* **budget:** add category and overall monthly budget to the data model ([b8fe7f6](https://github.com/AlexDevsTheWeb/myfinance/commit/b8fe7f6eb9d0c86a36484a66660a73000b2f7bc8))
+* **budget:** move budgets into settings, dashboard and insights ([86aaa4d](https://github.com/AlexDevsTheWeb/myfinance/commit/86aaa4dd88f41dbf89e50e352decadc293762cc5))
+* **budget:** point the watchlist CTA at /config and label the budget control ([91d0dae](https://github.com/AlexDevsTheWeb/myfinance/commit/91d0dae9d112d18dddb724000a4d48ebf76d4489))
+* **car:** add optional vehicle fields and the car drawer block ([1a21300](https://github.com/AlexDevsTheWeb/myfinance/commit/1a213003ec0cb66160da0571155fba23f94c956b))
+* **car:** allow clearing vehicle and expense type ([cb726e5](https://github.com/AlexDevsTheWeb/myfinance/commit/cb726e5b73f7d721f58c89a4d601cff2ac44a0cd))
+* **car:** attribute the manual mileage log to the selected vehicle ([45f88e9](https://github.com/AlexDevsTheWeb/myfinance/commit/45f88e9c1f1aca95c4e1d8142cf45de1dfd2704f))
+* **car:** exclude public transport from vehicle running costs ([092f3d2](https://github.com/AlexDevsTheWeb/myfinance/commit/092f3d2b95e4857949b3734b87909e94bb9149e1))
+* **car:** fall back to the legacy mileage log for distance ([a83f5a5](https://github.com/AlexDevsTheWeb/myfinance/commit/a83f5a57e832edf621e06d0e3a2218b4670948cc))
+* **car:** make the mileage month and year explicit ([c2dac91](https://github.com/AlexDevsTheWeb/myfinance/commit/c2dac91121226c32b1226a15115145116f52dd78))
+* **car:** rebuild the page as fleet analytics ([1eb390b](https://github.com/AlexDevsTheWeb/myfinance/commit/1eb390b72d7dd63844836c0efbe8f5f7a4bb1744))
+* **car:** surface and recover from failed mileage writes ([ffb05b5](https://github.com/AlexDevsTheWeb/myfinance/commit/ffb05b5de173eba926d70e6005dd63b72b119077))
+* **finance:** add pure helpers for the Finance & Insights rebuild ([7737c63](https://github.com/AlexDevsTheWeb/myfinance/commit/7737c63e8f65dfaffa95fbfd78ca423dbbd0c9a1))
+* **finance:** add year-over-year columns and euro formatting to the salary view ([121da79](https://github.com/AlexDevsTheWeb/myfinance/commit/121da79d0f0a9c9fefb3713ba80367f69f7afc98))
+* **finance:** correct the salary extra rule and refine the salary chart ([4f4f93a](https://github.com/AlexDevsTheWeb/myfinance/commit/4f4f93a4582e695093c64f508a65ae9c3c167d03))
+* **finance:** rebuild /finance with shared year scope and new tabs ([291972c](https://github.com/AlexDevsTheWeb/myfinance/commit/291972c01c3b445314e286af8e52827e1435707f))
+* **wiki:** document the car fleet analytics rebuild ([17fd611](https://github.com/AlexDevsTheWeb/myfinance/commit/17fd61123550fafdeb71bdcd032759db72c1bd57))
+* **wiki:** document the car legacy data fallback ([1a217d1](https://github.com/AlexDevsTheWeb/myfinance/commit/1a217d1e962bf0ea43c875102390c0c278eb2103))
+* **wiki:** link the car report to PR [#204](https://github.com/AlexDevsTheWeb/myfinance/issues/204) ([358df22](https://github.com/AlexDevsTheWeb/myfinance/commit/358df22d833695b3026af246fed97d9cb56b0bb3))
+* **wiki:** link the finance report to PR [#205](https://github.com/AlexDevsTheWeb/myfinance/issues/205) ([40da666](https://github.com/AlexDevsTheWeb/myfinance/commit/40da666e6b146f5f9dac8b41921e86d281d8ab86))
+* **wiki:** point the category budgets report at PR [#206](https://github.com/AlexDevsTheWeb/myfinance/issues/206) ([efa03fd](https://github.com/AlexDevsTheWeb/myfinance/commit/efa03fd106614558845c34bb70af0b15a438c8bb))
+* **wiki:** record category budgets and the /budget removal ([8455e53](https://github.com/AlexDevsTheWeb/myfinance/commit/8455e531332ccc26bd554f9c1f855a48433ca709))
+* **wiki:** record the clearable car type fields ([a332933](https://github.com/AlexDevsTheWeb/myfinance/commit/a332933a396af0bc0b440b3f3eaa091e16aeda74))
+* **wiki:** record the Finance & Insights rebuild ([73b6ade](https://github.com/AlexDevsTheWeb/myfinance/commit/73b6ade316241f9bd933cbb74be147ede752fbd9))
+* **wiki:** record the Finance & Insights refinement ([8fb0fe0](https://github.com/AlexDevsTheWeb/myfinance/commit/8fb0fe00902b339644cb9fd5979962e3c4383137))
+* **wiki:** record the mileage month/year fix ([853e064](https://github.com/AlexDevsTheWeb/myfinance/commit/853e0641ab76f8aea18f32eb33eb9eb816ad7c0e))
+* **wiki:** record the mileage persistence fix ([cabc3ba](https://github.com/AlexDevsTheWeb/myfinance/commit/cabc3ba13a14eec10d7523877a86d2cabd5b105d))
+* **wiki:** record the per-vehicle mileage attribution ([5bc3f4b](https://github.com/AlexDevsTheWeb/myfinance/commit/5bc3f4bdda59174b372760b06e58e1842988fd5d))
+* **wiki:** record the public transport exclusion ([8b48d9b](https://github.com/AlexDevsTheWeb/myfinance/commit/8b48d9bf4eae65a943b3f8fb4b47bbaf1c8efe80))
+* **wiki:** record the salary year-over-year columns ([b1e24fc](https://github.com/AlexDevsTheWeb/myfinance/commit/b1e24fc0ace94835ca3e4de9abba7b09185f26b4))
+
 ## [2026.16.0](https://github.com/AlexDevsTheWeb/myfinance/compare/v2026.15.1...v2026.16.0) (2026-10-04)
 
 
