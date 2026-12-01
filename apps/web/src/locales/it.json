@@ -285,6 +285,67 @@
     "yearly": "Annuale",
     "comparison": "Confronto Annuale"
   },
+  "finance": {
+    "empty": "Nessun dato per questo periodo",
+    "years": {
+      "all": "Tutti gli anni"
+    },
+    "kpi": {
+      "averageSalary": "Media stipendio netto",
+      "salaryTotal": "Totale anno stipendio",
+      "yoyChange": "Variazione YoY",
+      "bonus": "Bonus & extra",
+      "ofSalary": "dello stipendio",
+      "totalIncome": "Entrate totali",
+      "totalExpenses": "Uscite totali",
+      "netSavings": "Risparmio netto",
+      "savingsRate": "Tasso di risparmio",
+      "monthlyAverage": "Media mensile",
+      "finalBalance": "Saldo finale",
+      "rateTarget": "Obiettivo sopra il 20%",
+      "noIncome": "Nessuna entrata nel periodo",
+      "noComparison": "Nessun anno precedente",
+      "vsYear": "vs {{year}}: {{value}}"
+    },
+    "salary": {
+      "chartTitle": "Stipendio mensile, anno per anno",
+      "ledgerTitle": "Registro stipendi",
+      "total": "Totale",
+      "average": "Media mensile",
+      "averageNote": "Media sui mesi con stipendio",
+      "columns": {
+        "month": "Mese",
+        "base": "Base (€)",
+        "bonus": "Bonus / extra (€)",
+        "total": "Totale netto (€)",
+        "deltaMom": "Δ MoM (%)",
+        "yoyAmount": "Δ € vs {{year}}",
+        "yoyPercent": "Δ % vs {{year}}",
+        "deltaPeriod": "Δ vs precedente (%)",
+        "source": "Datore di lavoro / fonte",
+        "note": "Note"
+      }
+    },
+    "insights": {
+      "compact": "Compatta",
+      "expanded": "Grafici estesi",
+      "cashflowTitle": "Cashflow & risparmio netto",
+      "incomeDistribution": "Entrate per categoria",
+      "expenseDistribution": "Uscite per categoria",
+      "summaryTitle": "Riepilogo finanziario",
+      "incomeMatrixTitle": "Entrate per categoria",
+      "expenseMatrixTitle": "Uscite per categoria",
+      "total": "Totale",
+      "columns": {
+        "category": "Categoria",
+        "month": "Mese",
+        "balance": "Saldo progressivo",
+        "monthlyAverage": "Media mensile",
+        "total": "Totale annuo",
+        "share": "Incidenza %"
+      }
+    }
+  },
   "car": {
     "title": "Auto",
     "mileage": "Chilometraggio",

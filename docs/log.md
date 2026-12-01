@@ -1092,3 +1092,28 @@ description: "Chronological append-only record of all wiki operations: ingests, 
 - Add/update/delete now roll back on failure and surface the error in the Vehicle log; update/delete run in a transaction that reads the latest array; Save is disabled while `isSaving`
 - The Firestore fake now returns the transaction callback value, matching the real API
 - Tests 351 → **353 / 18 files**; tsc clean, build green, lint 4E/2W, docs validator clean
+
+## [2026-12-01] report | Feature | Finance & Insights rebuild
+- Rebuilt `/finance` with a shared year scope (year pills plus All Years) and a new-transaction button
+- Salary tab: four KPI cards, base vs bonus/extra stacked bars with a dashed previous-year line, and a dense ledger with MoM deltas and footer totals
+- Insights tab: Compact/Expanded display mode, four KPI cards including the net savings rate (green above 20%, amber 10–20%, red below 10%), cashflow chart with net-savings line and donuts, summary table, and income/expense category matrices
+- Pure helpers in `components/finance/finance.utils.ts` with 22 unit tests; removed `SalaryPage`, `InsightsPage`, `AnalysisTables`, `FinancialTrendChart` and the two chart dialogs
+- Dropped from `/finance`: Monthly Comparison, Category Bar, Financial Trend, and Net Worth / Account Breakdown (still on the dashboard account dialog)
+- Tests 353 → **375 / 19 files**; tsc clean, build green, lint 4E/2W (baseline, none in touched files)
+- Report: [[wiki/features/finance-insights-rebuild/report-2026-12-01]]
+
+## [2026-12-01] report | Feature | Finance & Insights refinement
+- Removed the page-level new-transaction button; the global header button covers all pages
+- Bonus & Extra card shows the euro total of extra payments with its share of salary
+- Extra salary is now only `13-esima`, `14-esima` and `Bonus`; every other `Salario` subcategory is base (the previous rule put all base pay under extra)
+- Salary chart shows one line per year across Jan–Dec under every scope; the previous-year dashed line was removed
+- Insights matrix cells no longer wrap, so figures stay on one line
+- Tests 375 → **376 / 19 files**; tsc clean, build green, lint 4E/2W (baseline, none in touched files)
+- Report updated: [[wiki/features/finance-insights-rebuild/report-2026-12-01]]
+
+## [2026-12-01] report | Feature | Finance & Insights refinement (round 3)
+- Salary chart axis and tooltip values now formatted as euros with thousands separators
+- Salary ledger gains Δ € and Δ % against the same month of the previous year (current year vs previous, e.g. 2025 vs 2024); the footer shows the annual gain or loss
+- `yearOverYear()` helper added with a unit test
+- Tests 376 → **377 / 19 files**; tsc clean, build green, lint 4E/2W (baseline, none in touched files)
+- Report updated: [[wiki/features/finance-insights-rebuild/report-2026-12-01]]
