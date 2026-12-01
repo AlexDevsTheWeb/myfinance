@@ -1,12 +1,12 @@
 ---
 type: Feature
 title: "Finance & Insights Rebuild"
-description: "Rebuilt /finance as a dark dashboard with a shared year scope, a Salary tab (base vs bonus, YoY overlay, ledger) and an Insights tab (cashflow, net savings rate, category matrix)."
+description: "Rebuilt /finance as a dark dashboard with a shared year scope, a Salary tab (year-by-year chart, base vs extra split, ledger) and an Insights tab (cashflow, net savings rate, category matrix)."
 tags: [feature, frontend, finance, analytics, insights, salary]
 created: 2026-12-01
 updated: 2026-12-01
 status: implemented
-sources: ["raw/2026-12-01/2026-12-01-finance.md"]
+sources: ["raw/2026-12-01/2026-12-01-finance.md", "raw/2026-12-01/2026-12-01-finance-refinement.md"]
 related: ["wiki/features/analytics-insights/analytics-insights", "wiki/features/car-fleet-analytics/car-fleet-analytics", "wiki/features/responsive-chart-layout/responsive-chart-layout", "wiki/features/dashboard-redesign/dashboard-redesign", "wiki/architecture/store-architecture"]
 ---
 
@@ -19,9 +19,10 @@ Priority: high
 
 `/finance` keeps its two tabs but now shares one year scope across them. The
 header holds year pills (every year with data, the current year, and **All
-Years**) and a primary **New income / transaction** button that opens the global
-drawer. The Salary tab explains pay as base versus bonus. The Insights tab turns
-the flow data into a cashflow view with a net savings rate.
+Years**). New transactions are created with the global header button, which
+works on every page, so the page has no button of its own. The Salary tab shows
+each year's monthly pay on one chart and splits pay into base and extra. The
+Insights tab turns the flow data into a cashflow view with a net savings rate.
 
 Every figure is derived from the existing transaction data. No schema or
 Firestore field was added.
@@ -30,12 +31,15 @@ Firestore field was added.
 
 - **KPI cards:** average net salary over paid months (with change against the
   previous year), salary total (with the previous-year total), YoY change in € and
-  %, and bonus & extra with its share of salary.
-- **Chart:** monthly stacked bars, base salary plus bonus/extra, with a dashed
-  line for the previous year. The line is hidden under All Years.
+  %, and **Bonus & extra**. The last card shows the euro total of extra payments
+  for the period, with its share of the salary total underneath.
+- **Chart:** one line per calendar year across Jan–Dec, so every year can be
+  compared month by month. The selected year is drawn in the primary colour and
+  the other years in muted palette colours. Months without salary are gaps. Under
+  All Years the chart is the same, since it always shows every year.
 - **Ledger:** month, base, bonus/extra, net total, Δ MoM (or Δ vs previous period
-  under All Years), employer/source, and note. Bonus months are highlighted. The
-  footer shows totals and monthly averages.
+  under All Years), employer/source, and note. Months with an extra payment are
+  highlighted. The footer shows totals and monthly averages.
 
 ## Insights tab
 
@@ -48,7 +52,8 @@ Firestore field was added.
 - **Summary table:** month, income, expenses, net, rate, and running balance.
 - **Category matrix:** one income and one expense table, with categories as rows
   and months as columns. Each row shows monthly average, annual total, and share
-  of the flow.
+  of the flow. Cells do not wrap; the table scrolls sideways when it is wider than
+  the screen.
 
 ## Implementation Notes
 
@@ -56,12 +61,15 @@ Firestore field was added.
   `apps/web/src/components/finance/finance.utils.ts`, which is unit-tested.
   Components only render what it returns.
 - **Periods:** a selected year produces 12 months. All Years produces one period
-  per calendar year that has data. Every series uses the same period list, so
-  charts, tables and matrices stay aligned.
-- **Bonus rule:** a `Salario` entry is base pay when its subcategory is `Busta paga`
-  or empty. Any other subcategory (`Bonus`, `Mance`, `Commissioni`, `13-esima`,
-  `14-esima`) counts as bonus/extra. Before this page, all `Salario` amounts were
-  summed without a split.
+  per calendar year that has data. Every table and matrix uses the same period
+  list, so columns line up. The salary chart is the exception: it always uses
+  calendar months and one series per year.
+- **Extra salary rule:** a `Salario` entry is **extra** only when its subcategory
+  is `13-esima`, `14-esima` or `Bonus` (case-insensitive, trimmed). Every other
+  subcategory, including `Busta paga`, `Mance`, `Commissioni` and an empty value,
+  is base pay. The list is the `EXTRA_SALARY_SUBCATEGORIES` constant. An earlier
+  version treated everything except `Busta paga` as extra, which put all base pay
+  under "extra" in the ledger.
 - **Running balance:** uses the same rule as the previous Insights tables.
   Income counts only from `balanceStartDate`, expenses always count, and transfers
   never move the balance. Reusing this rule keeps "Final balance" consistent with
@@ -79,11 +87,12 @@ Firestore field was added.
 ## Requirements (as shipped)
 
 - Year pills for every data year plus **All Years** — done.
-- Salary: four KPI cards, base/bonus chart with YoY overlay, dense ledger — done.
+- Salary: four KPI cards, year-by-year monthly chart, dense ledger — done.
 - Insights: four KPI cards, cashflow with net-savings line, donuts in expanded mode,
   summary table, income and expense category matrices — done.
 - Net savings rate with green/amber/red thresholds — done.
-- Primary new-transaction button opening the global drawer — done.
+- New-transaction action — provided by the global header button on every page.
+  The page-level button from the first version was removed on request.
 - Design system colours, JetBrains Mono for figures — done via theme tokens.
 
 ## Related
@@ -92,3 +101,4 @@ Firestore field was added.
 - Predecessor: [[wiki/features/analytics-insights/analytics-insights]]
 - Same rebuild pattern: [[wiki/features/car-fleet-analytics/car-fleet-analytics]]
 - Source: [raw/2026-12-01/2026-12-01-finance.md](../../../raw/2026-12-01/2026-12-01-finance.md)
+- Refinement source: [raw/2026-12-01/2026-12-01-finance-refinement.md](../../../raw/2026-12-01/2026-12-01-finance-refinement.md)

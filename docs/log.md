@@ -1101,3 +1101,12 @@ description: "Chronological append-only record of all wiki operations: ingests, 
 - Dropped from `/finance`: Monthly Comparison, Category Bar, Financial Trend, and Net Worth / Account Breakdown (still on the dashboard account dialog)
 - Tests 353 → **375 / 19 files**; tsc clean, build green, lint 4E/2W (baseline, none in touched files)
 - Report: [[wiki/features/finance-insights-rebuild/report-2026-12-01]]
+
+## [2026-12-01] report | Feature | Finance & Insights refinement
+- Removed the page-level new-transaction button; the global header button covers all pages
+- Bonus & Extra card shows the euro total of extra payments with its share of salary
+- Extra salary is now only `13-esima`, `14-esima` and `Bonus`; every other `Salario` subcategory is base (the previous rule put all base pay under extra)
+- Salary chart shows one line per year across Jan–Dec under every scope; the previous-year dashed line was removed
+- Insights matrix cells no longer wrap, so figures stay on one line
+- Tests 375 → **376 / 19 files**; tsc clean, build green, lint 4E/2W (baseline, none in touched files)
+- Report updated: [[wiki/features/finance-insights-rebuild/report-2026-12-01]]
