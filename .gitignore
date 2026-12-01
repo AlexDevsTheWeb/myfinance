@@ -29,10 +29,6 @@ dist-ssr
 .agents/*
 .config/
 .config/*
-src/version.ts
-docs/YATF/.obsidian/
-docs/YATF/.obsidian/*
-
-run_agent.sh
-agent_hub.py
+apps/web/src/version.ts
+docs/.obsidian/workspace.json
 .venv/

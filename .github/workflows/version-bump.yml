@@ -50,8 +50,12 @@ jobs:
           echo "$COMMITS" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
           
-          # Check if any commit matches conventional commit pattern (with or without scope)
-          if echo "$COMMITS" | grep -qE '^(feat|fix| BREAK CHANGE)(\(.+\))?:'; then
+          # Check if any commit matches a releasing conventional commit subject
+          # (with or without scope). `!` marks a breaking change and must be
+          # detected, otherwise a `feat!:` commit would be skipped entirely.
+          # Footers are not visible here because %s only returns the subject,
+          # so breaking changes must carry `!` in the subject to be detected.
+          if echo "$COMMITS" | grep -qE '^(feat|fix)(\(.+\))?!?:|^BREAKING CHANGE:'; then
             echo "needs_release=true" >> $GITHUB_OUTPUT
           else
             echo "needs_release=false" >> $GITHUB_OUTPUT
@@ -111,6 +115,13 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MYFINANCETRACKER_B257E }}
           channelId: live
           projectId: myfinancetracker-b257e
+          # Pin the finance app. The project now hosts two sites (#193), and
+          # omitting `target` makes the action deploy *all* of them -- but the
+          # build step above only produces apps/web/dist, so an unpinned deploy
+          # would fail on the missing website directory and take the release
+          # down with it. Deploying the marketing site is a separate release
+          # decision, not something a version bump should do by accident.
+          target: app
 
       - name: Open release PR
         if: steps.changes.outputs.needs_release == 'true'
