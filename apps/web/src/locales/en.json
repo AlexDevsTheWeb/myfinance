@@ -897,11 +897,13 @@
       "monthlyBudget": "Monthly budget (€)",
       "resetBudget": "Reset budget",
       "budgetHelp": "Leave empty or 0 for no budget",
-      "perMonth": "month"
+      "perMonth": "month",
+      "budgetAction": "Budget"
     },
     "overallBudget": {
       "title": "Overall monthly budget",
-      "help": "Total cap across all expense categories"
+      "help": "Total cap across all expense categories",
+      "perCategoryHint": "Set a monthly limit per category with the Budget button on each expense category below."
     }
   }
 }

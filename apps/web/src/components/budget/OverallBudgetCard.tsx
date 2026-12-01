@@ -27,6 +27,9 @@ const OverallBudgetCard: React.FC = () => {
           <Typography variant="caption" sx={{ color: 'colors.subtle' }}>
             {t('settings.overallBudget.help')}
           </Typography>
+          <Typography variant="caption" sx={{ display: 'block', color: 'colors.subtle' }}>
+            {t('settings.overallBudget.perCategoryHint')}
+          </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <TextField

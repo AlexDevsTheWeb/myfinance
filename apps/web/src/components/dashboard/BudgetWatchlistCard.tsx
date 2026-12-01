@@ -122,7 +122,7 @@ const BudgetWatchlistCard: React.FC = () => {
           <Typography variant="body2" sx={{ color: 'colors.subtle' }}>
             {t('dashboard.budgetWatchlist.emptyText')}
           </Typography>
-          <Button size="small" variant="outlined" onClick={() => navigate('/settings')} sx={{ textTransform: 'none', whiteSpace: 'nowrap' }}>
+          <Button size="small" variant="outlined" onClick={() => navigate('/config?section=expenses')} sx={{ textTransform: 'none', whiteSpace: 'nowrap' }}>
             {t('dashboard.budgetWatchlist.emptyCta')}
           </Button>
         </Box>

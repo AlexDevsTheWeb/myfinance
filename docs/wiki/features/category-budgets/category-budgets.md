@@ -21,9 +21,10 @@ Budgets now live where they are useful, not on a separate page. Each expense
 category can have an optional monthly budget, and the whole month can have an
 overall cap. Three places use them:
 
-1. **Settings → Expense structure:** a budget button on each expense category
-   opens a dialog for the monthly amount, with a reset button. The overall monthly
-   budget is a card above the expense categories.
+1. **Settings → Expense Categories** (`/config?section=expenses`): a **Budget**
+   button on each expense category opens a dialog for the monthly amount, with a
+   reset button. The overall monthly budget is a card above the expense categories.
+   The dashboard empty state deep-links to this section.
 2. **Dashboard → Budget Watchlist:** for the current month, one row per budgeted
    category, plus an overall row when the cap is set. Each row shows spent against
    budget, a progress bar, and a pacing badge.

@@ -897,11 +897,13 @@
       "monthlyBudget": "Budget mensile (€)",
       "resetBudget": "Azzera budget",
       "budgetHelp": "Lascia vuoto o 0 per nessun budget",
-      "perMonth": "mese"
+      "perMonth": "mese",
+      "budgetAction": "Budget"
     },
     "overallBudget": {
       "title": "Budget mensile complessivo",
-      "help": "Limite totale su tutte le categorie di spesa"
+      "help": "Limite totale su tutte le categorie di spesa",
+      "perCategoryHint": "Imposta un limite mensile per categoria con il pulsante Budget su ogni categoria di spesa qui sotto."
     }
   }
 }

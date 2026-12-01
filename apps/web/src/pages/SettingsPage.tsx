@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { DatePicker } from '@mui/x-date-pickers';
 import dayjs from 'dayjs';
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import TransactionForm from '../components/forms/TransactionForm';
 import type { TransactionFormData } from '../components/forms/TransactionForm';
 import BrokerSettingsModal from '../components/investment/BrokerSettingsModal';
@@ -147,9 +147,16 @@ const DroppableCategory: React.FC<{ cat: ICategory; type: 'income' | 'expense'; 
             />
           )}
           {onBudget && (
-            <IconButton size="small" onClick={onBudget} aria-label={t('settings.category.monthlyBudget')} title={t('settings.category.monthlyBudget')}>
-              <SavingsIcon fontSize="small" />
-            </IconButton>
+            <Button
+              size="small"
+              onClick={onBudget}
+              startIcon={<SavingsIcon sx={{ fontSize: 16 }} />}
+              aria-label={t('settings.category.monthlyBudget')}
+              title={t('settings.category.monthlyBudget')}
+              sx={{ textTransform: 'none', fontSize: '0.7rem', fontWeight: 700, color: 'colors.subtle', minWidth: 0, px: 0.75 }}
+            >
+              {t('settings.category.budgetAction')}
+            </Button>
           )}
           <IconButton size="small" onClick={onRename}>
             <EditIcon fontSize="small" />
@@ -176,6 +183,23 @@ const DroppableCategory: React.FC<{ cat: ICategory; type: 'income' | 'expense'; 
       </CardContent>
     </Card>
   );
+};
+
+// Deep links from elsewhere in the app (for example the dashboard Budget
+// Watchlist) target a section by name so the user lands on the right panel.
+const SECTION_TAB_INDEX: Record<string, number> = {
+  general: 0,
+  accounts: 1,
+  expenses: 2,
+  incomes: 3,
+  recurring: 4,
+  projections: 5,
+  backup: 6,
+};
+
+const tabIndexFromSection = (section: string | null): number => {
+  if (!section) return 0;
+  return SECTION_TAB_INDEX[section] ?? 0;
 };
 
 const SettingsPage: React.FC = () => {
@@ -221,7 +245,8 @@ const SettingsPage: React.FC = () => {
   const { t } = useTranslation();
   const { inflationRate: savedInflationRate, taxRate: savedTaxRate, loaded: settingsLoaded, loadSettings, saveSettings, resetToDefaults } = useProjectionSettingsStore();
 
-  const [tabValue, setTabValue] = React.useState(0);
+  const [searchParams] = useSearchParams();
+  const [tabValue, setTabValue] = React.useState(() => tabIndexFromSection(searchParams.get('section')));
   const [projectionForm, setProjectionForm] = React.useState({ inflationRate: '', taxRate: '' });
 
   // Regional settings and module toggles are edited as a draft: nothing is
