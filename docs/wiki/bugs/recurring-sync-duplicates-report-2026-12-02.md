@@ -2,7 +2,7 @@
 type: Report
 title: "Implementation Report — Recurring transactions sync and duplicate reconciliation"
 description: "Stopped the main user document from clobbering recurring templates, reconciled generated ghosts with manual payments, and replaced the cursor-based occurrence loop with a month-anchored scan."
-resource: "https://github.com/AlexDevsTheWeb/myfinance/tree/fix/recurring-sync-and-duplicates"
+resource: "https://github.com/AlexDevsTheWeb/myfinance/pull/210"
 tags: [report, recurring, sync, bugs]
 created: 2026-12-02
 updated: 2026-12-02
@@ -13,7 +13,7 @@ related: ["wiki/bugs/recurring-sync-duplicates"]
 
 # Implementation Report — Recurring transactions sync and duplicate reconciliation
 
-**Branch:** `fix/recurring-sync-and-duplicates` · **PR:** pending · **Status:** shipped
+**Branch:** `fix/recurring-sync-and-duplicates` · **PR:** [#210](https://github.com/AlexDevsTheWeb/myfinance/pull/210) · **Status:** shipped
 
 ## Context
 
