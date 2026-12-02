@@ -12,6 +12,13 @@ import * as Validation from './validation';
 import * as Sanitization from './sanitization';
 import * as Defaults from './defaults';
 import * as Backup from './backup';
+import {
+  auditAndDeduplicateRecurring,
+  isPeriodDeleted,
+  recurringOccurrences,
+  recurringPeriodKey,
+  recurringScanStart,
+} from './recurring.utils';
 
 // Re-export types (with "I" prefix)
 export { Types };
@@ -76,7 +83,7 @@ async function persistRecurringToSubcollection(userId: string, recurringList: Re
   }
 }
 
-interface FinanceState {
+export interface FinanceState {
   initialBalance: number;
   categories: Category[];
   incomeCategories: Category[];
@@ -1008,128 +1015,99 @@ setBalanceStartDate: async (date) => {
           set((state) => {
             const newTransactions: Transaction[] = [];
             const generationEnd = dayjs().endOf('month');
-            const balanceStart = dayjs(state.balanceStartDate);
+            const balanceStart = dayjs(state.balanceStartDate).format('YYYY-MM-DD');
 
             let transactions = state.transactions;
+
+            // Legacy yearly instances generated in the wrong month are moved
+            // back to `monthOfYear` before the audit, so the duplicate check
+            // sees their real period.
             if (state.recurringTransactions.some(r => r.frequency === 'yearly' && r.monthOfYear != null)) {
-              const corrected = state.transactions.map(t => {
+              const corrected = transactions.map(t => {
                 if (!t.recurringLinkId) return t;
                 const r = state.recurringTransactions.find(x => x.id === t.recurringLinkId);
                 if (r?.frequency === 'yearly' && r.monthOfYear != null) {
                   const tDate = dayjs(t.date);
                   if (tDate.month() !== r.monthOfYear - 1) {
-                    hasCleanup = true;
                     const fixed = dayjs(t.date).month(r.monthOfYear - 1).date(r.dayOfMonth);
                     return { ...t, date: fixed.format('YYYY-MM-DD') };
                   }
                 }
                 return t;
               });
-              if (hasCleanup) {
+              if (corrected.some((t, i) => t !== transactions[i])) {
+                hasCleanup = true;
                 transactions = corrected;
               }
             }
 
-            const deduped: Transaction[] = [];
-            const seen = new Set<string>();
-            for (const t of transactions) {
-              const key = t.recurringLinkId ? `${t.recurringLinkId}|${t.date}` : t.id;
-              if (!seen.has(key)) {
-                seen.add(key);
-                deduped.push(t);
-              } else {
-                hasCleanup = true;
-                orphanedIds.add(t.id);
-              }
+            // Reconcile generated instances with manual movements: keep the
+            // real transaction, adopt it and drop the generated ghost.
+            const audit = auditAndDeduplicateRecurring({
+              templates: state.recurringTransactions,
+              transactions,
+            });
+            transactions = audit.transactions;
+            if (audit.removedIds.length > 0) {
+              hasCleanup = true;
+              for (const id of audit.removedIds) orphanedIds.add(id);
             }
-            if (deduped.length !== transactions.length) {
-              transactions = deduped;
+            if (audit.adoptedIds.length > 0) {
+              hasCleanup = true;
             }
+
+            const covered = new Set(audit.coveredPeriods);
 
             const updatedRecurring = state.recurringTransactions.map(payload => {
-              const startFrom = payload.lastGeneratedUpTo
-                ? dayjs(payload.lastGeneratedUpTo).add(1, payload.frequency === 'yearly' ? 'year' : 'month')
-                : dayjs(payload.startDate);
+              const scanStart = recurringScanStart(payload);
+              const from = dayjs(scanStart).isAfter(dayjs(balanceStart)) ? scanStart : balanceStart;
+              const occurrences = recurringOccurrences(
+                payload,
+                from,
+                generationEnd.format('YYYY-MM-DD'),
+              );
 
-              const start = startFrom.isAfter(balanceStart) ? startFrom : balanceStart;
-              let current = start;
-              let safetyCounter = 0;
-
-              while (current.isBefore(generationEnd, 'day') || current.isSame(generationEnd, 'day')) {
-                if (safetyCounter++ > 1000) break;
-
-                let targetDate = current.date(payload.dayOfMonth);
-                if (targetDate.month() !== current.month()) {
-                  targetDate = current.endOf('month');
-                }
-
-                if (payload.frequency === 'yearly' && payload.monthOfYear != null) {
-                  const intendedMonth = payload.monthOfYear - 1;
-                  targetDate = targetDate.month(intendedMonth);
-                  if (targetDate.month() !== intendedMonth) {
-                    targetDate = dayjs(targetDate).date(1).month(intendedMonth).endOf('month');
-                  }
-                }
-
-                if (targetDate.isAfter(generationEnd, 'day')) break;
-                if (payload.endDate && targetDate.isAfter(dayjs(payload.endDate), 'day')) break;
-
-                if (targetDate.isBefore(start, 'day') || targetDate.isBefore(balanceStart, 'day')) {
-                  current = current.add(1, payload.frequency === 'yearly' ? 'year' : 'month');
+              let lastProcessed: string | null = null;
+              for (const dateStr of occurrences) {
+                lastProcessed = dateStr;
+                const key = `${payload.id}|${recurringPeriodKey(payload, dateStr)}`;
+                if (covered.has(key)) continue;
+                if (isPeriodDeleted(payload, dateStr, state.deletedRecurringInstances)) {
+                  covered.add(key);
                   continue;
                 }
 
-                const dateStr = targetDate.format('YYYY-MM-DD');
-
-                const isDeleted = state.deletedRecurringInstances.some((d: { recurringLinkId: string; date: string }) => {
-                  if (d.recurringLinkId !== payload.id) return false;
-                  if (payload.frequency === 'yearly') {
-                    return dayjs(d.date).year() === targetDate.year();
-                  }
-                  return dayjs(d.date).isSame(targetDate, 'month');
+                covered.add(key);
+                newTransactions.push({
+                  id: crypto.randomUUID(),
+                  date: dateStr,
+                  description: payload.description,
+                  category: payload.category,
+                  subcategory: payload.subcategory,
+                  amount: payload.amount,
+                  type: payload.type,
+                  accountId: payload.accountId,
+                  recurringLinkId: payload.id,
+                  ...(payload.cardId ? { cardId: payload.cardId } : {}),
                 });
-
-                const existsInPeriod = transactions.some(t => {
-                  if (t.recurringLinkId !== payload.id) return false;
-                  if (payload.frequency === 'yearly') {
-                    return dayjs(t.date).year() === targetDate.year();
-                  }
-                  return dayjs(t.date).isSame(targetDate, 'month');
-                });
-
-                if (!isDeleted && !existsInPeriod) {
-                  newTransactions.push({
-                    id: crypto.randomUUID(),
-                    date: dateStr,
-                    description: payload.description,
-                    category: payload.category,
-                    subcategory: payload.subcategory,
-                    amount: payload.amount,
-                    type: payload.type,
-                    accountId: payload.accountId,
-                    recurringLinkId: payload.id,
-                    ...(payload.cardId ? { cardId: payload.cardId } : {}),
-                  });
-                }
-                current = current.add(1, payload.frequency === 'yearly' ? 'year' : 'month');
               }
 
-              const lastScanned = current.subtract(1, payload.frequency === 'yearly' ? 'year' : 'month');
-              return { ...payload, lastGeneratedUpTo: lastScanned.format('YYYY-MM-DD') };
+              return {
+                ...payload,
+                lastGeneratedUpTo:
+                  lastProcessed ?? payload.lastGeneratedUpTo ?? generationEnd.format('YYYY-MM-DD'),
+              };
             });
 
             hasNewTransactions = newTransactions.length > 0;
 
             if (!hasNewTransactions) {
-              if (transactions !== state.transactions) {
-                return {
-                  transactions,
-                  recurringTransactions: updatedRecurring,
-                  isSaving: false,
-                  isCheckingRecurring: false,
-                };
-              }
-              return { isSaving: false, isCheckingRecurring: false, recurringTransactions: updatedRecurring };
+              return {
+                transactions,
+                recurringTransactions: updatedRecurring,
+                isSaving: false,
+                isCheckingRecurring: false,
+              };
             }
 
             const allTransactions = [...transactions, ...newTransactions].sort((a, b) => dayjs(b.date).unix() - dayjs(a.date).unix());
@@ -1153,11 +1131,11 @@ setBalanceStartDate: async (date) => {
               batch.delete(orphanRef);
             }
             await batch.commit();
-
-            await persistRecurringToSubcollection(userId, useFinanceStore.getState().recurringTransactions);
-          } else {
-            await persistRecurringToSubcollection(userId, useFinanceStore.getState().recurringTransactions);
           }
+
+          // Always persist templates: the checkpoint (`lastGeneratedUpTo`) moves
+          // even on runs that generate nothing.
+          await persistRecurringToSubcollection(userId, useFinanceStore.getState().recurringTransactions);
           set({ isCheckingRecurring: false, lastRecurringCheck: new Date().toISOString() });
         } catch (err) {
           const errorMessage = err instanceof Error ? err.message : 'Failed to check recurring transactions';

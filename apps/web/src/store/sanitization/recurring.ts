@@ -19,6 +19,10 @@ export const sanitizeRecurring = (r: IRecurringTransaction): RecurringTransactio
     endDate: r.endDate || null,
     frequency: r.frequency || 'monthly',
     ...(r.frequency === 'yearly' && r.monthOfYear ? { monthOfYear: r.monthOfYear } : {}),
+    // Without this checkpoint every reload re-scans from `startDate`. It is not
+    // used to skip occurrences (the month-anchored scan is idempotent), only to
+    // bound the scan.
+    ...(r.lastGeneratedUpTo ? { lastGeneratedUpTo: r.lastGeneratedUpTo } : {}),
     ...(r.cardId ? { cardId: r.cardId } : {}),
   };
 };
