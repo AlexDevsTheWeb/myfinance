@@ -2,7 +2,7 @@
 type: Report
 title: "Implementation Report — Context budget and GSD removal"
 description: "Trimmed the always-loaded wiki schema, rotated the log, added context-budget rules and a wiki-query skill; removed GSD from the machine."
-resource: "https://github.com/AlexDevsTheWeb/myfinance/tree/docs/context-budget-sanitization"
+resource: "https://github.com/AlexDevsTheWeb/myfinance/pull/209"
 tags: [report, process, agents, context]
 created: 2026-12-02
 updated: 2026-12-02
@@ -80,7 +80,7 @@ catalog.
 
 - Full `npm run build` / `npm test` were not run: the change set is documentation,
   ignore-file and skill only, with no source changes.
-- The PR against `development` is not open yet.
+- PR #209 is open as a draft; merge to `development` pending.
 - Effect on token usage will be measured on the next multi-feature session; the
   expected range is single-digit millions instead of 39M.
 

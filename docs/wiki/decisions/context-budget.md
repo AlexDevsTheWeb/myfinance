@@ -2,7 +2,7 @@
 type: Decision
 title: "Context Budget and Knowledge-Base Sanitization"
 description: "Cap agent context cost with one session per PR, a rolling log, a trimmed always-loaded schema, and search-before-read rules."
-resource: "https://github.com/AlexDevsTheWeb/myfinance/tree/docs/context-budget-sanitization"
+resource: "https://github.com/AlexDevsTheWeb/myfinance/pull/209"
 tags: [decision, process, agents, context]
 created: 2026-12-02
 updated: 2026-12-02
