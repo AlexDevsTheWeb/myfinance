@@ -682,7 +682,7 @@ describe('checkRecurring (full-month preload)', () => {
     expect(_getDocData(`${userPath}/transactions/${octInstance!.id}`)).toBeDefined();
     // checkpoint updated for next month's run
     const rec = useFinanceStore.getState().recurringTransactions[0];
-    expect(rec.lastGeneratedUpTo).toBe('2026-10-01');
+    expect(rec.lastGeneratedUpTo).toBe('2026-10-20');
   });
 
   it('does not generate next month instances and is idempotent', async () => {
@@ -725,6 +725,121 @@ describe('checkRecurring (full-month preload)', () => {
     const txns = useFinanceStore.getState().transactions;
     expect(txns.find(t => t.date === '2026-10-20')).toBeDefined();
     expect(txns).toHaveLength(10);
+  });
+});
+
+// ─── checkRecurring: manual movements and month anchoring ────────────────────
+
+const verisureTemplate = {
+  id: 'rec-verisure',
+  description: 'Abbonamento Verisure',
+  category: 'Food',
+  subcategory: 'Groceries',
+  amount: 29.9,
+  type: 'expense' as const,
+  accountId: 'acc-1',
+  dayOfMonth: 1,
+  startDate: '2026-01-01',
+};
+
+describe('checkRecurring (manual movements and month anchoring)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date(2026, 9, 5, 12, 0, 0) }); // Oct 5, 2026
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('does not generate a ghost when a manual movement already covers the period', async () => {
+    useFinanceStore.setState({
+      recurringTransactions: [verisureTemplate],
+      transactions: [
+        {
+          id: 'manual-oct',
+          date: '2026-10-02',
+          description: 'Abbonamento Verisure',
+          category: 'Food',
+          subcategory: 'Groceries',
+          amount: 29.9,
+          type: 'expense',
+          accountId: 'acc-1',
+        },
+      ],
+    });
+
+    await useFinanceStore.getState().checkRecurring();
+
+    const october = useFinanceStore
+      .getState()
+      .transactions.filter((t) => t.description === 'Abbonamento Verisure' && t.date.startsWith('2026-10'));
+
+    expect(october).toHaveLength(1);
+    expect(october[0].id).toBe('manual-oct');
+    expect(october[0].recurringLinkId).toBe('rec-verisure');
+  });
+
+  it('removes an existing generated ghost and keeps the manual movement', async () => {
+    useFinanceStore.setState({
+      recurringTransactions: [verisureTemplate],
+      transactions: [
+        {
+          id: 'ghost-oct',
+          date: '2026-10-01',
+          description: 'Abbonamento Verisure',
+          category: 'Food',
+          subcategory: 'Groceries',
+          amount: 29.9,
+          type: 'expense',
+          accountId: 'acc-1',
+          recurringLinkId: 'rec-verisure',
+        },
+        {
+          id: 'manual-oct',
+          date: '2026-10-02',
+          description: 'Abbonamento Verisure',
+          category: 'Food',
+          subcategory: 'Groceries',
+          amount: 29.9,
+          type: 'expense',
+          accountId: 'acc-1',
+        },
+      ],
+    });
+
+    await useFinanceStore.getState().checkRecurring();
+
+    const october = useFinanceStore
+      .getState()
+      .transactions.filter((t) => t.description === 'Abbonamento Verisure' && t.date.startsWith('2026-10'));
+
+    expect(october).toHaveLength(1);
+    expect(october[0].id).toBe('manual-oct');
+    expect(october[0].recurringLinkId).toBe('rec-verisure');
+    expect(_getDocData(`${userPath}/transactions/ghost-oct`)).toBeUndefined();
+  });
+
+  it('generates the current month when the template started after its dayOfMonth', async () => {
+    // Created on Sep 20 for the 1st. The old cursor-based loop skipped October
+    // forever because its cursor stayed after the target day.
+    useFinanceStore.setState({
+      recurringTransactions: [{ ...verisureTemplate, startDate: '2026-09-20' }],
+    });
+
+    await useFinanceStore.getState().checkRecurring();
+
+    const dates = useFinanceStore.getState().transactions.map((t) => t.date);
+    expect(dates).toContain('2026-10-01');
+    expect(dates).not.toContain('2026-09-01');
+  });
+
+  it('persists the lastGeneratedUpTo checkpoint to Firestore', async () => {
+    useFinanceStore.setState({ recurringTransactions: [verisureTemplate] });
+
+    await useFinanceStore.getState().checkRecurring();
+
+    const stored = _getDocData(`${userPath}/recurringTransactions/rec-verisure`);
+    expect(stored).toBeDefined();
+    expect(stored!.lastGeneratedUpTo).toBe('2026-10-01');
   });
 });
 

@@ -1307,7 +1307,7 @@ const SettingsPage: React.FC = () => {
           onClose={handleCloseDialog}
           onConfirm={handleConfirm}
           confirmLabel={t('common.save')}
-          confirmDisabled={dialogConfig?.type === 'recurring' ? (!recurringForm.description || !recurringForm.amount || !recurringForm.category || !recurringForm.accountId) : dialogConfig?.type === 'account' ? !inputValue.trim() : !inputValue.trim()}
+          confirmDisabled={dialogConfig?.type === 'recurring' ? (!recurringForm.description || !recurringForm.amount || !recurringForm.category || !recurringForm.subcategory || !recurringForm.accountId || !recurringForm.startDate) : dialogConfig?.type === 'account' ? !inputValue.trim() : !inputValue.trim()}
         >
 
             {dialogConfig?.type === 'subcategory' && dialogConfig.mode === 'rename' && (

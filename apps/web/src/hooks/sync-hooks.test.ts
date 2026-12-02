@@ -121,6 +121,76 @@ describe('useSyncFinance', () => {
     }, { timeout: 3000 });
   });
 
+  it('ignores the legacy recurring array in the main doc so it cannot clobber subcollection templates', async () => {
+    const legacyTemplate = {
+      id: 'legacy-template',
+      description: 'Legacy rent',
+      category: 'Housing',
+      subcategory: 'Rent',
+      amount: 800,
+      type: 'expense',
+      dayOfMonth: 1,
+      accountId: 'acc-1',
+      startDate: '2020-01-01',
+      frequency: 'monthly',
+    };
+    const realTemplate = {
+      id: 'real-template',
+      description: 'Abbonamento Verisure',
+      category: 'Casa',
+      subcategory: 'Sicurezza',
+      amount: 29.9,
+      type: 'expense',
+      dayOfMonth: 1,
+      accountId: 'acc-1',
+      startDate: '2026-01-01',
+      frequency: 'monthly',
+    };
+
+    _seedDoc(userPath, {
+      initialBalance: 0,
+      categories: [],
+      incomeCategories: [],
+      accounts: [],
+      cards: [],
+      // Stale copy left behind by the pre-subcollection schema.
+      recurringTransactions: [legacyTemplate],
+      carMileage: [],
+      carInitialMileage: 0,
+      tireSettings: { summerModel: '', winterModel: '', initialTireType: 'summer' },
+      tireChanges: [],
+      enabledModules: { financeTracker: true, carManagement: false, utilityTracker: false, investmentTracking: false, budgetTracking: false },
+      balanceStartDate: '2026-01-01',
+      deletedRecurringInstances: [],
+      etfTransactions: [],
+      portfolioSnapshots: [],
+      brokerAccounts: [],
+      assetHoldings: [],
+      cashAdjustments: [],
+      dividendEntries: [],
+      budgetTargets: [],
+    });
+    _seedDoc(`${userPath}/recurringTransactions/real-template`, realTemplate);
+
+    const { useAuthStore } = await import('../store/useAuthStore');
+    useAuthStore.setState({ user: { uid: TEST_UID } as never });
+
+    const { useSyncFinance } = await import('../hooks/useSyncFinance');
+    const { useFinanceStore } = await import('../store/useFinanceStore');
+    useFinanceStore.setState({ isLoading: true, recurringTransactions: [] });
+
+    renderHook(() => useSyncFinance());
+
+    await waitFor(() => {
+      expect(
+        useFinanceStore.getState().recurringTransactions.some((rec) => rec.id === 'real-template'),
+      ).toBe(true);
+    }, { timeout: 3000 });
+
+    const ids = useFinanceStore.getState().recurringTransactions.map((rec) => rec.id);
+    expect(ids).not.toContain('legacy-template');
+  });
+
   it('no-ops when user is null', async () => {
     const { useAuthStore } = await import('../store/useAuthStore');
     useAuthStore.setState({ user: null });

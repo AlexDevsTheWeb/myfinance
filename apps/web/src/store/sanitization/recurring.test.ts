@@ -71,4 +71,14 @@ describe('sanitizeRecurring', () => {
     const out = sanitizeRecurring(baseRecurring)
     expect(out.endDate).toBeNull()
   })
+
+  it('persists lastGeneratedUpTo so the generation checkpoint survives a reload', () => {
+    const out = sanitizeRecurring({ ...baseRecurring, lastGeneratedUpTo: '2026-10-01' })
+    expect(out.lastGeneratedUpTo).toBe('2026-10-01')
+  })
+
+  it('omits lastGeneratedUpTo when absent', () => {
+    const out = sanitizeRecurring(baseRecurring)
+    expect(out).not.toHaveProperty('lastGeneratedUpTo')
+  })
 })
