@@ -126,6 +126,7 @@ timestamp: 2026-12-02
 | [[wiki/bugs/transactions-array-write-back]] | ✅ 5 actions re-wrote full transactions array to dead main-doc field (1 MiB risk + lost renames) — now persisted to subcollection — **fixed** | [`#56`](https://github.com/AlexDevsTheWeb/myfinance/issues/56) |
 | [[wiki/bugs/recurring-preload-month-bound]] | ✅ Month not preloaded on the 1st — `checkRecurring` bounded generation at today, not end of month; added future-instance cascades — **fixed** | [`raw/bugs/recurring-preload-month-bound/recurring-preload-month-bound.md`](raw/bugs/recurring-preload-month-bound/recurring-preload-month-bound.md) |
 | [[wiki/bugs/firestore-rules-drift]] | ✅ Deployed Firestore rules predated the `recurringTransactions` path — silent permission-denied kept `checkRecurring` from ever running; rules redeployed + client gate/error diagnostics hardened — **fixed** | [`raw/bugs/firestore-rules-drift/firestore-rules-drift.md`](raw/bugs/firestore-rules-drift/firestore-rules-drift.md) |
+| [[wiki/bugs/recurring-sync-duplicates]] | ✅ Main-doc snapshots clobbered recurring templates (missing in Settings) and `checkRecurring` generated a ghost beside a manual payment (Verisure 1st/2nd) — **fixed** | [`raw/2026-12-02/2026-12-02-recurring-transactions-fix.md`](raw/2026-12-02/2026-12-02-recurring-transactions-fix.md) |
 
 ## Architecture
 

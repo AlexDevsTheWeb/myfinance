@@ -12,33 +12,6 @@ description: "Chronological append-only record of all wiki operations: ingests, 
 
 ---
 
-## [2026-10-26] fix | Feature | TopBar alignment and avatar removal (PR #201)
-- The actions cluster (currency, bell, primary CTA) drifted toward the centre: the title is `flex: 1` but capped by `maxWidth`, so it stopped growing before the row was full and the cluster began right after it. Fixed with `margin-left: auto` on the cluster
-- Removed the avatar from the bar — it had no action attached
-- Verification: tsc clean, build green, 258 tests, lint at the 6E/3W baseline
-
-## [2026-10-26] fix | Feature | One content frame for every page (PR #201)
-- Padding differed by page because each page added its own root spacing on top of the layout container: dashboard was full-bleed with `p {xs:2, md:3}`, settings and the ledger inherited `px md:5`, budget added `p` again
-- The layout `Container` now owns it for every page (`px/py { xs: 2, md: 3 }` = 16/24px); per-page root padding removed from dashboard, budget, settings, transactions, insights, salary, car, utilities, investments and projections
-- Dropped the dead `pageTitle`/`pageDescription` props from `Layout` (the title now lives in `TopBar`)
-- Verification: tsc clean, build green, 258 tests, lint at the 6E/3W baseline
-
-## [2026-10-26] report | Feature | Settings grid detail pass v2 (PR #201)
-- v2 restated the page already built, so only the deltas were applied: one `+ Nuovo Conto / Carta` CTA with a menu, inset `SALDO INIZIALE` / `PLAFOND` rows on the tiles, cyan section icons and `Appoggio: <account>` on cards
-- Deliberately not applied: in-content breadcrumb/title (the title is in the TopBar by request), a duplicate accounts grid in General (accounts have their own tab), `CHECKING`/`BROKER` badges (absent from the Stitch export, no account type in the model), `useSettingsStore` (does not exist)
-- Verification: tsc clean, build green, 258 tests, lint at the 6E/3W baseline, docs validator clean
-
-
-## [2026-11-23] ingest | Feature | Utilities & Consumption page
-- Source: `raw/2026-11-23-utilities/2026-11-23-utilities.md` (prompt for a React + MUI v9 `/utilities` rebuild; no screenshot supplied)
-- Page rebuilt from two electricity/gas tabs to one view: year pills + utility segmented control + YoY switch, four KPI cards (spend, volume, weighted `€/unit`, fixed-vs-energy share), stacked-bar/dual-axis chart with a bill tooltip, 12-month YoY overlay, and a dense 10-column bill ledger with search, sort, pagination, duplicate/delete and CSV export
-- Data model: five **optional** `ITransaction` fields (`utilityType`, `fixedFee`, `energyFee`, `provider`, `meterId`) persisted through the sanitiser, the Firestore converter and the legacy backfill — no migration; bills without `utilityType` are classified from category/subcategory keywords, so existing data appears immediately
-- `AddTransactionDrawer` gained supplier, meter and both quotas (one quota derives the other from the total), water (`m³`) support, and a `preset` argument in `useUiStore.openTransactionDrawer` used by the page CTA
-- Routing and the module-gated sidebar entry already existed; page titles stay in `TopBar`; all labels live in `locales/{it,en}.json` — the prompt's hard-coded Italian was not copied
-- Created [[wiki/features/utilities-consumption-page/utilities-consumption-page]] and [[wiki/features/utilities-consumption-page/report-2026-11-23]]; updated [[wiki/features/add-transaction-drawer/add-transaction-drawer]], both catalogues
-- Verification: tsc clean, build green, **301 tests / 17 files**, lint at the 6E/3W baseline, docs validator clean
-
-
 ## [2026-11-23] review | Feature | Single create action (PR #202)
 - `/utilities` exposed three controls that opened the same drawer (TopBar CTA, page CTA, floating button). Removed the page CTA and the FAB globally; the TopBar CTA is now route-aware and seeds the bill category on `/utilities`
 - New `hooks/useNewTransaction.ts` is the one create action; the mobile header (below 900px, where the TopBar is not rendered) gained the same `+` so removing the FAB does not strand mobile users
@@ -159,3 +132,12 @@ description: "Chronological append-only record of all wiki operations: ingests, 
 - Rotated `docs/log.md` to a rolling tail; older entries archived in `docs/log/2026.md`
 - Added Context Budget rules to root `AGENTS.md`, `.rgignore`, and a `wiki-query` skill
 - Removed GSD from `~/.config/opencode`, `~/.opencode`, `~/.claude`, `~/.gemini` and deleted four `.planning/` directories
+
+## [2026-12-02] fix | Bug | Recurring templates vanish in Settings and duplicate manual payments
+- Root cause 1: `useSyncFinance` applied the whole user doc with `setAll`, so the legacy `recurringTransactions` array (usually `[]`) overwrote the subcollection listener whenever the main doc changed — templates disappeared from Settings while their generated transactions remained
+- Root cause 2: `checkRecurring` only counted transactions with a `recurringLinkId`, so a manually recorded payment never covered its period and a ghost instance was generated beside it (Verisure on the 1st and 2nd)
+- Fix: `mainDocState()` strips `transactions`/`recurringTransactions` from main-doc writes; new `store/recurring.utils.ts` provides month-anchored occurrences, period keys and `auditAndDeduplicateRecurring()` (adopt the manual movement, delete the generated ghost, never delete user entries)
+- Also fixed the cursor loop that skipped every month when `startDate` was later in the month than `dayOfMonth`, and persisted `lastGeneratedUpTo` through `sanitizeRecurring`
+- Settings recurring dialog now requires subcategory + start date, matching the store validator
+- Created [[wiki/bugs/recurring-sync-duplicates]] and [[wiki/bugs/recurring-sync-duplicates-report-2026-12-02]]; updated [[wiki/features/first-of-month-recurring/first-of-month-recurring]], both catalogues and the log archive
+- Verification: 404/404 tests (20 files), build green, lint at the 3E/2W baseline (0 new)
