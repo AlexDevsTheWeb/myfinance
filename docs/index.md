@@ -2,13 +2,13 @@
 type: Index
 title: "MyFinance Wiki — Knowledge Bundle Index"
 description: "Master catalog of all knowledge pages for the Balancr / MyFinance project. Entry point for agent traversal."
-timestamp: 2026-12-01
+timestamp: 2026-12-02
 ---
 
 # Wiki Index
 
-*Last updated: 2026-12-01* (Category budgets added; `/budget` page UI removed — see [[wiki/features/category-budgets/category-budgets]])
-*Total pages: 108* — implementation reports live beside their concept page and are not listed here.
+*Last updated: 2026-12-02* (Context budget sanitization — see [[wiki/decisions/context-budget]])
+*Total pages: 120* — implementation reports live beside their concept page and are not listed here.
 
 ---
 
@@ -35,6 +35,7 @@ timestamp: 2026-12-01
 | [[wiki/features/ticker-validation/ticker-validation]] | ✅ Yahoo Finance ticker validation at broker config save | [`#94`](https://github.com/AlexDevsTheWeb/myfinance/issues/94) |
 | [[wiki/features/investment-tracking-v3/investment-tracking-v3]] | ✅ V3: Dividend ledger, capital gains tax, cash adjustments, performance prefill | [`#98`](https://github.com/AlexDevsTheWeb/myfinance/issues/98) |
 | [[wiki/features/budget-savings-engine/budget-savings-engine]] | ✅ V4: Budget targets, progress tracking, savings rate engine, investment bridge | [`#100`](https://github.com/AlexDevsTheWeb/myfinance/issues/100) |
+| [[wiki/features/budget-savings-architecture/budget-savings-architecture]] | ✅ Budget data flow, Firestore schema, store architecture, component tree, charting | [`raw/100-budget-savings-engine/100-budget-savings-engine.md`](raw/100-budget-savings-engine/100-budget-savings-engine.md) |
 | [[wiki/features/dashboard-redesign/dashboard-redesign]] | ✅ Dashboard split, account detail dialog, additional charts, overview stat cards | [`#99`](https://github.com/AlexDevsTheWeb/myfinance/issues/99) |
 | [[wiki/features/sidebar-redesign/sidebar-redesign]] | ✅ Vertical left sidebar with grouped navigation, collapsible mode, avatar | [`#99`](https://github.com/AlexDevsTheWeb/myfinance/issues/99) |
 | [[wiki/features/investment-professional-enhancements/investment-professional-enhancements]] | 📋 Per-ticker pricing, stamp duty, capital losses, fees, privacy mode — **draft** | [`raw/investment-report/investment-report.md`](raw/investment-report/investment-report.md), [`#110`](https://github.com/AlexDevsTheWeb/myfinance/issues/110) |
@@ -99,6 +100,7 @@ timestamp: 2026-12-01
 | [[wiki/decisions/website-as-separate-hosting-target]] | ✅ `apps/website` as a peer workspace with its own Firebase Hosting site — root scripts stay app-only, every deploy pins its target | [`raw/website/website.md`](raw/website/website.md), [`#193`](https://github.com/AlexDevsTheWeb/myfinance/issues/193) |
 | [[wiki/decisions/wiki-reorganization]] | ✅ Knowledge bundle moved to `docs/{raw,wiki}` — legacy GSD/OpenSpec/Superpowers material archived, skills consolidated in `.claude/skills/` | [`raw/2026-10-26-cleaning/2026-10-26-cleaning.md`](raw/2026-10-26-cleaning/2026-10-26-cleaning.md) |
 | [[wiki/decisions/semver-1-0-adoption]] | ✅ SemVer replaces year-prefixed CalVer from `1.0.0-beta.1`; CalVer tags remain history, breaking detection fixed | [`raw/2026-11-24-versioning/2026-11-24-versioning.md`](raw/2026-11-24-versioning/2026-11-24-versioning.md) |
+| [[wiki/decisions/context-budget]] | ✅ Context budget and knowledge-base sanitization — one session per PR, rolling log, trimmed always-loaded schema | [`raw/2026-12-02-context-budget/2026-12-02-context-budget.md`](raw/2026-12-02-context-budget/2026-12-02-context-budget.md) |
 
 ## Queries
 
@@ -123,6 +125,7 @@ timestamp: 2026-12-01
 | [[wiki/bugs/silent-login-errors]] | ✅ Auth failures (popup blocked, wrong password, network) silently swallowed — now localized AlertSnackbar feedback — **fixed** | [`#157`](https://github.com/AlexDevsTheWeb/myfinance/issues/157) |
 | [[wiki/bugs/transactions-array-write-back]] | ✅ 5 actions re-wrote full transactions array to dead main-doc field (1 MiB risk + lost renames) — now persisted to subcollection — **fixed** | [`#56`](https://github.com/AlexDevsTheWeb/myfinance/issues/56) |
 | [[wiki/bugs/recurring-preload-month-bound]] | ✅ Month not preloaded on the 1st — `checkRecurring` bounded generation at today, not end of month; added future-instance cascades — **fixed** | [`raw/bugs/recurring-preload-month-bound/recurring-preload-month-bound.md`](raw/bugs/recurring-preload-month-bound/recurring-preload-month-bound.md) |
+| [[wiki/bugs/firestore-rules-drift]] | ✅ Deployed Firestore rules predated the `recurringTransactions` path — silent permission-denied kept `checkRecurring` from ever running; rules redeployed + client gate/error diagnostics hardened — **fixed** | [`raw/bugs/firestore-rules-drift/firestore-rules-drift.md`](raw/bugs/firestore-rules-drift/firestore-rules-drift.md) |
 
 ## Architecture
 
@@ -140,7 +143,6 @@ timestamp: 2026-12-01
 | [[wiki/architecture/concerns-and-tech-debt]] | Tech debt, known bugs, security, performance issues | [`raw/codebase/CONCERNS.md`](raw/codebase/CONCERNS.md) |
 | [[wiki/architecture/investment-tracking-architecture]] | ✅ Investment data flow, V1+V2 Firestore schema, store architecture, component tree, migration layer | [`raw/archive/gsd/phases/10-investment-tracking/10-RESEARCH.md`](raw/archive/gsd/phases/10-investment-tracking/10-RESEARCH.md) |
 | [[wiki/architecture/financial-projections-architecture]] | ✅ Simulation data flow, component tree, design decisions, integration points | [`raw/83-financial-projections/83-financial-projections.md`](raw/83-financial-projections/83-financial-projections.md) |
-| [[wiki/features/budget-savings-architecture/budget-savings-architecture]] | ✅ Budget data flow, Firestore schema, store architecture, component tree, charting | [`raw/100-budget-savings-engine/100-budget-savings-engine.md`](raw/100-budget-savings-engine/100-budget-savings-engine.md) |
 | [[wiki/architecture/user-settings-data-flow]] | ✅ User settings architecture — Firestore field, store, ComponentTree | [`raw/103/103.md`](raw/103/103.md) |
 | [[wiki/architecture/store-architecture]] | ✅ Zustand stores + extracted types/validation/sanitization/backup/sync modules — and the domain-module split that never shipped | [`raw/archive/superpowers/2026-05-03-store-refactor-design.md`](raw/archive/superpowers/2026-05-03-store-refactor-design.md), [`#46`](https://github.com/AlexDevsTheWeb/myfinance/issues/46) |
 
@@ -158,4 +160,4 @@ timestamp: 2026-12-01
 |------|---------|---------|
 | [[wiki/references/llm-wiki-pattern]] | Karpathy's LLM Wiki pattern — original article | [`raw/original-llm-wiki/original-llm-wiki.md`](raw/original-llm-wiki/original-llm-wiki.md) |
 | [[wiki/references/legacy-planning-archive]] | Map of every retired GSD/OpenSpec/Superpowers document to the wiki page that now carries its knowledge, plus what was planned and never shipped | [`raw/archive/README.md`](raw/archive/README.md) |
-| [[wiki/bugs/firestore-rules-drift]] | ✅ Deployed Firestore rules predated the `recurringTransactions` path — silent permission-denied kept `checkRecurring` from ever running; rules redeployed + client gate/error diagnostics hardened — **fixed** | [`raw/bugs/firestore-rules-drift/firestore-rules-drift.md`](raw/bugs/firestore-rules-drift/firestore-rules-drift.md) |
+| [[wiki/references/knowledge-bundle-schema]] | Page templates, ingestion steps, report workflow and log rotation — the on-demand appendix to `docs/AGENTS.md` | — |

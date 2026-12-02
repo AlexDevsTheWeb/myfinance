@@ -5,7 +5,7 @@ knowledge base lives in [`docs/`](docs/).**
 
 - Wiki schema, ingest workflow, OKF conventions → [`docs/AGENTS.md`](docs/AGENTS.md)
 - Page catalog → [`docs/index.md`](docs/index.md)
-- Recent activity → `tail -30 docs/log.md`
+- Recent activity → `tail -20 docs/log.md` (never `cat` it)
 
 Claude Code reads [`CLAUDE.md`](CLAUDE.md), which imports this file.
 
@@ -63,8 +63,30 @@ Every feature, bug analysis, implementation, or decision **must** be documented:
 4. Update `docs/index.md`, the category index, and append to `docs/log.md`.
 5. Run `npm run docs:validate` — the pre-commit hook enforces it.
 
-Agents: load the `wiki-sync` skill for the full procedure and the `issue-to-pr`
-skill for the end-to-end delivery loop.
+Agents: load the `wiki-sync` skill for the full procedure, `wiki-query` to answer
+from the bundle, and `issue-to-pr` for the end-to-end delivery loop.
+
+## Context Budget
+
+The knowledge bundle is ~3 MB (~800k tokens) and most of it is history. Traverse it,
+never load it:
+
+| Target | Rule |
+|---|---|
+| `docs/index.md` | Read once per session to orient. |
+| `docs/log.md` | Rolling tail — `tail -20`. Never `cat`. |
+| `docs/wiki/<category>/index.md` | Read only the category you need. |
+| A wiki page | Read the matched page, not its whole category. |
+| `docs/raw/archive/` | Never read; excluded in `.rgignore`. |
+
+- **One session per task/PR.** Start fresh after opening a PR; don't carry two
+  features through one context.
+- **Search before reading** — `rg -l` / `grep -rl`, then open the 1–3 hits.
+- **No `cat` on files over ~200 lines** — use `sed -n 'a,bp'` or `rg -n`.
+- **Keep tool output small** — `| tail -30`, `--quiet`; full build/lint/test logs
+  stay in context forever.
+- **Delegate broad exploration** to a subagent so file dumps stay out of the main
+  thread.
 
 ## Notes
 
