@@ -4,8 +4,24 @@ import { db } from '../lib/firebase';
 import { getDefaultUserConfig, getUserDocRef, backfillRecurringToSubCollection } from '../store/sync';
 import { getTransactionsCollectionRef, getRecurringTransactionsCollectionRef } from '../lib/converters';
 import { useAuthStore } from '../store/useAuthStore';
-import { useFinanceStore } from '../store/useFinanceStore';
+import { useFinanceStore, type FinanceState } from '../store/useFinanceStore';
 import dayjs from 'dayjs';
+
+/**
+ * The main user document owns settings only.
+ *
+ * Transactions and recurring templates live in their own subcollections; the
+ * legacy array fields still present on older documents are stale copies.
+ * Applying them here would clobber the subcollection listeners — which is what
+ * made a freshly created recurring template disappear from Settings as soon as
+ * any other main-document field changed.
+ */
+function mainDocState<T extends object>(data: T): Partial<FinanceState> {
+  const main: Record<string, unknown> = { ...(data as Record<string, unknown>) };
+  delete main.transactions;
+  delete main.recurringTransactions;
+  return main as Partial<FinanceState>;
+}
 
 export const useSyncFinance = () => {
   const { user } = useAuthStore();
@@ -41,11 +57,11 @@ export const useSyncFinance = () => {
           const remoteDoc = await transaction.get(docRef);
           if (remoteDoc.exists()) {
             const data = remoteDoc.data();
-            setAll({ ...data, isLoading: false });
+            setAll({ ...mainDocState(data), isLoading: false });
           } else {
             const defaultConfig = getDefaultUserConfig();
             transaction.set(docRef, defaultConfig);
-            setAll({ ...defaultConfig, isLoading: false });
+            setAll({ ...mainDocState(defaultConfig), isLoading: false });
           }
           hasLoaded.current = true;
         });
@@ -86,7 +102,7 @@ export const useSyncFinance = () => {
         if (storeState.isSaving || storeState.hasLocalChanges) return;
         const data = doc.data();
         const { setAll } = useFinanceStore.getState();
-        setAll({ ...data, isLoading: !(hasLoaded.current || subColLoaded.current) });
+        setAll({ ...mainDocState(data), isLoading: !(hasLoaded.current || subColLoaded.current) });
         if (!hasLoaded.current) {
           hasLoaded.current = true;
         }
