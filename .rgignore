@@ -1,0 +1,5 @@
+# Keep agent searches out of immutable history and editor state.
+docs/raw/archive/
+docs/.obsidian/
+node_modules/
+dist/

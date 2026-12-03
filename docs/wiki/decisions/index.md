@@ -23,3 +23,4 @@ Architecture Decision Records (ADRs) and trade-off analyses.
 | [[wiki/decisions/website-as-separate-hosting-target|website-as-separate-hosting-target]] | ✅ `apps/website` is a peer workspace with its own Firebase Hosting site; root scripts stay app-only and every deploy names its target. |
 | [[wiki/decisions/wiki-reorganization|wiki-reorganization]] | ✅ Knowledge bundle moved to `docs/{raw,wiki}`; legacy GSD/OpenSpec/Superpowers material archived; agent skills consolidated in `.claude/skills/`. |
 | [[wiki/decisions/semver-1-0-adoption|semver-1-0-adoption]] | ✅ SemVer replaces year-prefixed CalVer from `1.0.0-beta.1`; CalVer tags remain history, breaking-change detection fixed. |
+| [[wiki/decisions/context-budget|context-budget]] | ✅ Cap agent context cost: one session per PR, rolling log, trimmed always-loaded schema, search-before-read rules. |

@@ -5,10 +5,10 @@ description: "Automatically load/generate all recurrent transactions on the firs
 resource: ""
 tags: [feature]
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-02
 status: implemented
 sources: ["raw/first-of-month-recurring/first-of-month-recurring.md"]
-related: []
+related: ["wiki/bugs/recurring-sync-duplicates", "wiki/bugs/recurring-preload-month-bound"]
 ---
 
 # Feature: First-day-of-month recurrent transaction loading
@@ -55,6 +55,23 @@ calendar/card data). See [[wiki/bugs/recurring-preload-month-bound]].
   - `deleteRecurring` removes future instances from store **and** Firestore; past kept as history.
 - Known trade-off: a manual edit to a *future* instance is overwritten when the template itself is
   next edited (template = source of truth for future charges).
+
+## Generation loop follow-up (2026-12-02)
+
+See [[wiki/bugs/recurring-sync-duplicates]] for the full analysis. The 2026-10-01 loop was
+replaced because it could skip months:
+
+- Generation is now month-anchored (`recurringOccurrences`): the target date is derived from the
+  calendar month, not from a cursor date, so a template created on the 20th for the 1st still
+  generates the 1st of the following month.
+- "Already generated" now includes manual movements: `checkRecurring` audits the ledger first,
+  adopts a matching manual transaction and removes the generated ghost. This fixes the
+  "same charge on the 1st and the 2nd" duplicate.
+- `lastGeneratedUpTo` stores the last occurrence actually processed and is persisted by
+  `sanitizeRecurring`; `recurringScanStart` rounds it down to the month so a stale mid-month value
+  cannot skip an occurrence.
+- The main user document no longer overwrites `recurringTransactions` state; only the
+  subcollection listener owns templates (that was why templates disappeared from Settings).
 
 ## Verification
 - TypeScript compilation passes (`npm run build`)

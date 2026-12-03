@@ -7,6 +7,8 @@ description: Ingest raw notes, GitHub issues, or completed work into the docs kn
 
 Maintain the knowledge bundle in `docs/`. The full schema lives in
 **`docs/AGENTS.md`** — read it before a large ingest. This skill is the procedure.
+Page templates, ingestion details and log rotation are in
+`docs/wiki/references/knowledge-bundle-schema.md` (load on demand).
 
 ## Layout
 
