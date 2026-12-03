@@ -1,4 +1,15 @@
 
+### [1.0.1](https://github.com/AlexDevsTheWeb/myfinance/compare/v1.0.0...v1.0.1) (2026-12-03)
+
+
+* **context:** trim always-loaded schema, rotate log, add context budget ([92e8045](https://github.com/AlexDevsTheWeb/myfinance/commit/92e804585a5da70afea9ec05b1dbe2f8aa453967))
+* **recurring:** reconcile ghosts with manual movements and anchor generation by month ([6b66a25](https://github.com/AlexDevsTheWeb/myfinance/commit/6b66a2524fa5c5ecde19b755f6f37ed0f6f55274))
+* **settings:** require subcategory and start date on recurring templates ([d58040a](https://github.com/AlexDevsTheWeb/myfinance/commit/d58040a58c985906720bed2cc6dbb4a6d9396429))
+* **sync:** stop the main user document from clobbering recurring templates ([2b967d3](https://github.com/AlexDevsTheWeb/myfinance/commit/2b967d3bba7f9aedea2938cdadd4c11db0fbd8e6))
+* **wiki:** document the recurring sync and duplicate reconciliation fix ([74ce5ec](https://github.com/AlexDevsTheWeb/myfinance/commit/74ce5ec3e29f4e40a81d7bf340d19c4687832d00))
+* **wiki:** point the context-budget decision and report at PR [#209](https://github.com/AlexDevsTheWeb/myfinance/issues/209) ([6a02d1a](https://github.com/AlexDevsTheWeb/myfinance/commit/6a02d1a6a27274c3145fbe18a03cba45f70d6e89))
+* **wiki:** point the recurring fix report at PR [#210](https://github.com/AlexDevsTheWeb/myfinance/issues/210) ([5aa62ba](https://github.com/AlexDevsTheWeb/myfinance/commit/5aa62baea8564ba38f72d92ac1568b1e813427f6))
+
 ## [1.0.0](https://github.com/AlexDevsTheWeb/myfinance/compare/v1.0.0-beta.1...v1.0.0) (2026-12-01)
 
 
